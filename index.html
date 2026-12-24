@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="/giochi-junior/ej.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il microscopio di Einstein</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#3f7f72;font-family:"Segoe UI",system-ui,sans-serif;color:#2C2C2C}
+#palco{position:absolute;left:50%;top:50%;width:1600px;height:900px;overflow:hidden;background:#66b8a6;transform-origin:0 0}
+img{display:block;-webkit-user-drag:none;pointer-events:none}
+.scena{position:absolute;inset:0;display:none}
+.scena.on{display:block}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.tasto{position:absolute;border:6px solid #2C2C2C;border-radius:28px;background:#FFC300;box-shadow:0 8px 0 #2C2C2C;display:flex;align-items:center;justify-content:center}
+.tasto.ora{animation:luce .9s infinite alternate}
+@keyframes luce{to{box-shadow:0 8px 0 #2C2C2C,0 0 50px 22px #FFF27a}}
+.sfondo{position:absolute;left:0;top:0;width:1600px;height:900px;object-fit:cover}
+
+#titolo h1{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:62px;font-weight:900;color:#fff;-webkit-text-stroke:14px #2C2C2C;paint-order:stroke fill}
+#play{left:1290px;top:724px;width:200px;height:140px}
+
+#laboratorio{background:#d99a52}
+#laboratorio.su #lab{top:-52px}
+#laboratorio.su{transform-origin:953px 566px}
+#laboratorio{transition:transform 1.1s cubic-bezier(.6,0,.8,.4);transform-origin:953px 618px}
+#laboratorio.zoom{transform:scale(9)}
+#lente{position:absolute;left:1010px;top:200px;width:430px;height:430px;border-radius:50%;border:16px solid #2C2C2C;background:#bfe6e0;display:none;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+#lente img{position:absolute;width:200px;height:200px}
+
+#rack{position:absolute;inset:0;transform-origin:800px 884px;transform:scale(.76)}
+#fila{position:absolute;left:278px;top:0;width:1044px;height:900px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.provetta{position:absolute;width:176px;height:404px;border-radius:30px;border:6px solid transparent}
+.provetta.ora{border-color:#FFF27a;box-shadow:0 0 46px 14px #FFF27a;animation:lampo .9s infinite alternate}
+@keyframes invita{0%,100%{box-shadow:none}20%{box-shadow:0 0 36px 10px #FFF27a}45%{box-shadow:none}}
+.provetta.invita{animation:invita 2.5s infinite}
+#tavolo{position:absolute;left:0;bottom:0;width:100%;height:80px;background:linear-gradient(#e3ab62,#c9893f);border-top:7px solid #2C2C2C}
+#einLab{z-index:1}
+@keyframes lampo{to{box-shadow:0 0 18px 4px #FFF27a}}
+.provetta .spunta{position:absolute;right:-6px;top:4px;width:66px;height:66px;display:none}
+.provetta.fatta .spunta{display:block}
+.einstein{position:absolute;width:260px;height:auto}
+#einLab{left:4px;bottom:44px;transform-origin:50% 100%;animation:respira 1.6s ease-in-out infinite alternate}
+@keyframes respira{to{transform:scale(1.025,1.045) rotate(2deg)}}
+#lab.viva{transform-origin:50% 80%;animation:avvicina 3s ease-in-out infinite alternate}
+@keyframes avvicina{to{transform:scale(1.06)}}
+
+#fondo{filter:none}
+.germe{position:absolute;width:300px;height:300px;transform-origin:50% 90%}
+.germe img{width:100%;height:100%}
+.germe .corpo{width:100%;height:100%;animation:dondola 2.2s ease-in-out infinite alternate}
+@keyframes dondola{from{transform:translateY(-12px) rotate(-5deg)}to{transform:translateY(12px) rotate(5deg)}}
+.germe.ko .corpo{animation:cade .8s ease-in forwards}
+@keyframes cade{0%{transform:scale(1.3,.6)}30%{transform:translateY(-110px) rotate(-200deg) scale(1.1)}55%{transform:translateY(-70px) rotate(-360deg)}80%{transform:translateY(125px) rotate(-352deg) scale(1.25,.75)}90%{transform:translateY(90px) rotate(-352deg)}100%{transform:translateY(110px) rotate(-352deg)}}
+.scheggia{position:absolute;z-index:7;pointer-events:none;border:4px solid #2C2C2C;border-radius:50%}
+.scheggia.stella{border:0;clip-path:polygon(50% 0,62% 36%,100% 38%,70% 61%,81% 98%,50% 76%,19% 98%,30% 61%,0 38%,38% 36%)}
+.germe.no .corpo{animation:ride .25s ease-in-out 6 alternate}
+@keyframes ride{from{transform:translateX(-14px) scale(1.06)}to{transform:translateX(14px) scale(1.12)}}
+.germe.qui::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:9px dashed #FFF27a;animation:lampo2 .7s infinite alternate}
+@keyframes lampo2{to{opacity:.25}}
+.croce{position:absolute;width:110px;height:110px;animation:entra .5s cubic-bezier(.2,1.8,.4,1);display:none;z-index:6}
+
+#vassoio{position:absolute;left:410px;bottom:18px;width:780px;height:190px;border-radius:40px;background:#F4F5E4;border:8px solid #2C2C2C;display:flex;align-items:center;justify-content:space-around;box-shadow:0 10px 0 #2C2C2C}
+.cosa{width:168px;height:160px;border-radius:28px;border:6px solid transparent;display:flex;align-items:center;justify-content:center;touch-action:none}
+.cosa img{max-width:140px;max-height:140px}
+.cosa.scelta{border-color:#FFC300;background:#fff}
+.cosa.ora{border-color:#FFC300;background:#fff3b0;animation:pulsa .7s infinite alternate}
+@keyframes pulsa{to{transform:scale(1.14)}}
+#volo{position:absolute;width:150px;height:150px;display:none;z-index:8;pointer-events:none;align-items:center;justify-content:center}
+#volo img{max-width:150px;max-height:150px}
+#freccia{position:absolute;width:110px;height:130px;display:none;z-index:9;pointer-events:none;animation:su .5s infinite alternate}
+@keyframes su{to{transform:translateY(-22px)}}
+
+#einGioco{left:14px;top:20px;width:170px}
+#fumetto{position:absolute;left:200px;top:120px;width:1200px;min-height:96px;display:none;align-items:center;justify-content:center;gap:22px;padding:12px 30px;background:#fff;border:7px solid #2C2C2C;border-radius:40px;font-size:44px;font-weight:800;text-align:center;z-index:7}
+#fumetto.sotto{top:794px;min-height:84px;padding:6px 30px}
+#fumetto .bollo{display:none;width:64px;height:64px;border-radius:50%;border:6px solid #2C2C2C;flex:0 0 auto}
+
+#tappe{position:absolute;left:470px;top:22px;width:660px;height:74px;display:none;align-items:center;justify-content:center;gap:8px;background:#F4F5E4;border:6px solid #2C2C2C;border-radius:30px;z-index:10}
+#tappe i{width:36px;height:36px;border-radius:9px;border:4px solid #2C2C2C;background:#fff}
+#tappe i.fatta{background:#2eae4f}
+#tappe i.ora{height:50px;background:#FFC300}
+#tappe b{font-size:36px;margin-left:12px}
+#audio{right:22px;top:20px;width:88px;height:84px;z-index:20;position:absolute}
+#stop{right:136px;top:20px;width:88px;height:84px;z-index:20;position:absolute;background:#D6402F;display:none}
+#avanti{left:700px;top:700px;width:200px;height:130px;display:none;z-index:11}
+.buffo{position:absolute;width:250px;height:250px;display:none;z-index:6;transition:transform .5s cubic-bezier(.2,1.6,.4,1)}
+
+#premio{position:fixed;inset:0;z-index:2147483000;background:rgba(30,70,62,.95);display:flex;align-items:center;justify-content:center}
+#premio button{width:100%;height:100%;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:2.5vh;color:#fff;font:900 34px "Segoe UI",sans-serif;text-align:center}
+#premio b{font-size:44px;color:#FFC300}
+#premio svg.competenza{width:min(620px,86vw);height:auto;max-height:56vh;aspect-ratio:148/96;border:8px solid #FFC300;border-radius:24px;animation:entra .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes entra{from{transform:scale(.2) rotate(-14deg)}to{transform:none}}
+#premio em{width:120px;height:120px;border-radius:50%;background:#FFC300;border:6px solid #fff;display:flex;align-items:center;justify-content:center;animation:pulsa .7s infinite alternate}
+</style>
+</head>
+<body>
+<div id="palco">
+
+ <section class="scena" id="laboratorio">
+  <img class="sfondo" id="lab" src="img/l-piedi.jpg" alt="">
+ </section>
+ <div id="lente"></div>
+
+ <section class="scena" id="titolo">
+  <h1>Il microscopio di Einstein</h1>
+  <button class="tasto ora" id="play" aria-label="Gioca"><svg width="86" height="86" viewBox="0 0 60 60"><path d="M17 8L50 30L17 52Z" fill="#2C2C2C" stroke="#2C2C2C" stroke-width="6" stroke-linejoin="round"/></svg></button>
+ </section>
+
+ <section class="scena" id="scaffale">
+  <div id="tavolo"></div>
+  <div id="rack"><img id="fila" src="img/scaffale.jpg" alt=""></div>
+  <img class="einstein" id="einLab" src="img/e-muto.webp" alt="">
+ </section>
+
+ <section class="scena" id="goccia">
+  <img class="sfondo" id="fondo" alt="">
+  <img class="einstein" id="einGioco" src="img/e-muto.webp" alt="">
+  <div id="germi"></div>
+  <div id="vassoio"></div>
+ </section>
+
+ <div id="fumetto" role="status"><span class="bollo"></span><span class="testo"></span></div>
+ <div id="volo"></div>
+ <svg id="freccia" viewBox="0 0 44 52"><path d="M14 3H30V26H41L22 49L3 26H14Z" fill="#FFC300" stroke="#2C2C2C" stroke-width="4" stroke-linejoin="round"/></svg>
+ <div class="buffo" id="buffo"><img src="img/g-ameba-arancione-ride.webp" alt="" style="width:100%"></div>
+ <div id="tappe"></div>
+ <button class="tasto" id="stop" aria-label="Stop"><svg width="44" height="44" viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="4" fill="#fff"/></svg></button>
+ <button class="tasto" id="audio" aria-label="Voce e suoni"></button>
+ <button class="tasto" id="avanti" aria-label="Avanti"><svg width="100" height="70" viewBox="0 0 56 44"><path d="M6 22H46M30 6L46 22L30 38" fill="none" stroke="#2C2C2C" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+
+<script src="fondi.js"></script>
+<script>
+// <<TESTI
+const SP_SBAGLIATO="Hai sbagliato.";
+const SP_BRAVO="Bravo! Hai fatto bene.";
+const SP_TUT=["Nella goccia vivono germi piccolissimi.","Con il microscopio li vediamo.","Alcuni germi ci fanno stare male.","Non tutte le cose vanno bene.","L'aglio ferma il germe verde.","Il sapone ferma il germe azzurro.","Il germe blu mangia i germi.","Tocca a te."];
+const DI={
+ prima:"Tocca la provetta della pozzanghera.",
+ scegli:"Tocca una provetta.",
+ fermi:"Hai fermato tutti i germi!",
+ finale:"Hai visto tutte le dieci gocce!"
+};
+const GOCCIA={pozzanghera:"Ecco una goccia di pozzanghera.",palude:"Ecco una goccia di palude.",fogna:"Ecco una goccia di fogna.",mare:"Ecco una goccia di mare.",bottiglia:"Ecco una goccia dalla bottiglia.",fiori:"Ecco una goccia dal vaso.",terra:"Ecco una goccia di terra.",yogurt:"Ecco una goccia di yogurt.",saliva:"Ecco una goccia di saliva.",mani:"Ecco lo sporco delle mani."};
+const MISSIONE={verde:"Porta una cosa sul germe verde.",viola:"Porta una cosa sul germe viola.",azzurro:"Porta una cosa sul germe azzurro.",rosa:"Porta una cosa sul germe rosa.",arancione:"Porta una cosa sul germe arancione."};
+const SERVE={verde:"Prima il germe verde.",viola:"Prima il germe viola.",azzurro:"Prima il germe azzurro.",rosa:"Prima il germe rosa.",arancione:"Prima il germe arancione."};
+const NONVA={aglio:"L'aglio non ferma questo germe.",aceto:"L'aceto non ferma questo germe.",cacciatore:"Il cacciatore non ferma questo germe."};
+const USA={sapone:"Porta qui il sapone.",cacciatore:"Porta qui il germe cacciatore."};
+// TESTI>>
+const VOCI=/*VOCEG*/{"Hai sbagliato.": "e-f31ca51a3a.mp3", "Bravo! Hai fatto bene.": "e-4549c1b18b.mp3", "Nella goccia vivono germi piccolissimi.": "e-48f41b2220.mp3", "Con il microscopio li vediamo.": "e-dc734fc1a9.mp3", "Alcuni germi ci fanno stare male.": "e-1eba9d8813.mp3", "Non tutte le cose vanno bene.": "e-b6fc4507be.mp3", "L'aglio ferma il germe verde.": "e-dfb07eda79.mp3", "Il sapone ferma il germe azzurro.": "e-0cae048b3b.mp3", "Il germe blu mangia i germi.": "e-3db8f1349b.mp3", "Tocca a te.": "e-8b67ef833d.mp3", "Tocca la provetta della pozzanghera.": "e-58761c9c21.mp3", "Tocca una provetta.": "e-0a825db72b.mp3", "Hai fermato tutti i germi!": "e-7555b56455.mp3", "Hai visto tutte le dieci gocce!": "e-eb741b128b.mp3", "Ecco una goccia di pozzanghera.": "e-64533c2688.mp3", "Ecco una goccia di palude.": "e-ce06639b1a.mp3", "Ecco una goccia di fogna.": "e-e0e7a0574a.mp3", "Ecco una goccia di mare.": "e-78f853e82f.mp3", "Ecco una goccia dalla bottiglia.": "e-9f37812865.mp3", "Ecco una goccia dal vaso.": "e-ad94a5ab11.mp3", "Ecco una goccia di terra.": "e-953e6fa1ce.mp3", "Ecco una goccia di yogurt.": "e-7af922e4eb.mp3", "Ecco una goccia di saliva.": "e-c3348638c3.mp3", "Ecco lo sporco delle mani.": "e-d0c1b46147.mp3", "Porta una cosa sul germe verde.": "e-bbc7a74b59.mp3", "Porta una cosa sul germe viola.": "e-f6c9bade7c.mp3", "Porta una cosa sul germe azzurro.": "e-7d99446f19.mp3", "Porta una cosa sul germe rosa.": "e-0407923d8b.mp3", "Porta una cosa sul germe arancione.": "e-fa71b977e6.mp3", "Prima il germe verde.": "e-31845af07e.mp3", "Prima il germe viola.": "e-84eff12f7e.mp3", "Prima il germe azzurro.": "e-fbc537ac43.mp3", "Prima il germe rosa.": "e-522eef3751.mp3", "Prima il germe arancione.": "e-ee3d2f710e.mp3", "L'aglio non ferma questo germe.": "e-398a9029c0.mp3", "L'aceto non ferma questo germe.": "e-0346c8fccb.mp3", "Il cacciatore non ferma questo germe.": "e-ecc44c3489.mp3", "Porta qui il sapone.": "e-4612d19a8c.mp3", "Porta qui il germe cacciatore.": "e-0b3cf5bf40.mp3"}/*FINE*/;
+
+const $=id=>document.getElementById(id), aspetta=ms=>new Promise(r=>setTimeout(r,ms));
+/* ---------- le dieci provette: germi veri per quel posto ---------- */
+const P=[
+ ['pozzanghera',['bacillo-verde','paramecio-azzurro','cocco-arancione']],
+ ['palude',['ameba-viola','spirillo-verde','paramecio-rosa']],
+ ['fogna',['bacillo-viola','spirillo-azzurro','cocco-verde']],
+ ['mare',['bacillo-verde','ameba-arancione','spirillo-azzurro']],
+ ['bottiglia',['cocco-rosa','bacillo-azzurro','spirillo-verde']],
+ ['fiori',['paramecio-azzurro','cocco-rosa','bacillo-verde']],
+ ['terra',['bacillo-viola','ameba-arancione','cocco-verde']],
+ ['yogurt',['bacillo-rosa','cocco-viola','cocco-arancione']],
+ ['saliva',['cocco-arancione','cocco-rosa','spirillo-verde']],
+ ['mani',['cocco-verde','cocco-viola','bacillo-azzurro']]];
+const TINTE={verde:'#6fd01c',viola:'#9a55e0',azzurro:'#22c4e8',rosa:'#ee4fa4',arancione:'#ff8a1c'};
+const COSE={aglio:'c-aglio',aceto:'c-aceto',sapone:'c-sapone',cacciatore:'g-ameba-blu-calmo'};
+/* batteri: vanno tutte e quattro; yogurt: aglio e aceto no; ameba e paramecio: aglio e cacciatore no */
+const vietate=(germe,posto)=>posto==='yogurt'?['aglio','aceto']:/ameba|paramecio/.test(germe)?['aglio','cacciatore']:[];
+
+let epoca=0, stato='titolo', muto=false, errori=0, posto='', coda=[], occupato=true, scelta='', iniziato=false;
+const fatti=new Set((()=>{try{return JSON.parse(localStorage.getItem('microscopio-fatti'))||[]}catch(e){return[]}})());
+/* gioco già finito: il menu dice FATTO e si riparte dalla prima provetta */
+if(fatti.size>=P.length){fatti.clear();localStorage.removeItem('microscopio-fatti')}
+
+/* ---------- audio: voce di Einstein, musica, suoni ---------- */
+const voce=new Audio(), musica=new Audio('suoni/musica.mp3'); musica.loop=true; musica.volume=.14;
+const SUONI=['ko','pernacchia','goccia','tocco','vittoria','starnuto','paura','risata','splash','boing'];
+const FX={}; for(const n of SUONI){FX[n]=new Audio('suoni/fx-'+n+'.mp3');FX[n].volume=.55}
+function fx(n){const a=FX[n];if(!a||muto)return;a.currentTime=0;a.play().catch(()=>{})}
+let filaVoce=Promise.resolve();
+/* una voce alla volta: la successiva aspetta che la prima sia finita */
+function di(testo,bollo){const e=epoca;filaVoce=filaVoce.then(()=>e===epoca?parla(testo,bollo,e):0);return filaVoce}
+function parla(testo,bollo,e){return new Promise(fine=>{
+ const f=$('fumetto');f.style.display='flex';f.querySelector('.testo').textContent=testo;
+ const b=f.querySelector('.bollo');b.style.display=bollo?'block':'none';b.style.background=TINTE[bollo]||'';
+ const bocche=[$('einLab'),$('einGioco')];let chiuso=false,t=0,g=0;
+ const basta=()=>{if(chiuso)return;chiuso=true;clearInterval(t);clearTimeout(g);voce.onended=voce.onerror=null;bocche.forEach(i=>i.src='img/e-muto.webp');fine()};
+ if(!VOCI[testo]){g=setTimeout(basta,1800);return}
+ voce.src='voci/'+VOCI[testo];voce.muted=muto;voce.onended=voce.onerror=basta;musica.volume=.07;
+ let k=0;t=setInterval(()=>{if(e!==epoca){basta();return}const a=(k++%2)?'img/e-parla.webp':'img/e-muto.webp';bocche.forEach(i=>i.src=a)},170);
+ g=setTimeout(basta,7000);
+ voce.play().catch(()=>{clearTimeout(g);g=setTimeout(basta,1800)});
+}).then(()=>{musica.volume=.14})}
+function dettoSbagliato(){return di(SP_SBAGLIATO)}
+function zitta(){voce.pause();filaVoce=Promise.resolve();$('fumetto').style.display='none'}
+const ALTOPARLANTE=m=>'<svg width="54" height="50" viewBox="0 0 48 44"><path d="M4 15H13L25 4V40L13 29H4Z" fill="#2C2C2C" stroke="#2C2C2C" stroke-width="3" stroke-linejoin="round"/>'+(m?'<path d="M31 15l13 14M44 15L31 29" stroke="#D6402F" stroke-width="6" stroke-linecap="round"/>':'<path d="M31 14q7 8 0 16M37 8q13 14 0 28" fill="none" stroke="#2C2C2C" stroke-width="5" stroke-linecap="round"/>')+'</svg>';
+$('audio').innerHTML=ALTOPARLANTE(false);
+$('audio').onclick=()=>{muto=!muto;voce.muted=muto;musica.muted=muto;Object.values(FX).forEach(a=>a.muted=muto);$('audio').innerHTML=ALTOPARLANTE(muto)};
+
+/* ---------- schermate ---------- */
+function suonaMusica(){iniziato=true;if(!muto)musica.play().catch(()=>{})}
+function mostra(...ids){$('fumetto').classList.toggle('sotto',ids.includes('laboratorio'));$('laboratorio').classList.toggle('su',!ids.includes('titolo'));for(const n of ['laboratorio','titolo','scaffale','goccia'])$(n).classList.toggle('on',ids.includes(n))}
+function pulisci(){epoca++;zitta();coda=[];scelta='';occupato=true;$('freccia').style.display='none';$('volo').style.display='none';$('lente').style.display='none';$('buffo').style.display='none';$('avanti').style.display='none';$('stop').style.display='none';$('buffo').getAnimations().forEach(x=>x.cancel());
+ $('lab').classList.remove('viva');$('avanti').style.top='';$('laboratorio').style.transition='none';$('laboratorio').classList.remove('zoom');$('germi').textContent='';$('vassoio').textContent='';$('vassoio').style.display='';return epoca}
+function aggiornaTappe(){const t=$('tappe');t.style.display='flex';t.innerHTML=P.map((x,i)=>'<i class="'+(i<fatti.size?'fatta':i===fatti.size&&stato==='goccia'?'ora':'')+'"></i>').join('')+'<b>'+fatti.size+' / '+P.length+'</b>'}
+function freccia(x,y){const f=$('freccia');f.style.display='block';f.style.left=(x-55)+'px';f.style.top=(y-140)+'px'}
+
+function titolo(){pulisci();stato='titolo';mostra('laboratorio','titolo');$('lab').src='img/l-piedi.jpg';$('lab').classList.add('viva');$('tappe').style.display='none'}
+$('play').onclick=()=>{
+ if(!iniziato){iniziato=true;musica.play().catch(()=>{})}
+ fx('tocco');fatti.size?scaffale():intro();
+};
+
+/* che cos'è il gioco: la goccia piena di germi, poi il microscopio */
+function lente(germi){const l=$('lente');l.textContent='';l.style.display='block';
+ germi.forEach(([n,x,y,d])=>{const i=document.createElement('img');i.src='img/g-'+n+'.webp';i.style.left=x+'px';i.style.top=y+'px';i.animate([{transform:'translateY(-10px) rotate(-6deg)'},{transform:'translateY(14px) rotate(8deg)'}],{duration:d,iterations:Infinity,direction:'alternate'});l.appendChild(i)})}
+async function intro(){const e=pulisci();stato='intro';mostra('laboratorio');$('lab').classList.add('viva');$('tappe').style.display='none';$('stop').style.display='flex';
+ lente([['bacillo-verde-calmo',20,50,1300],['cocco-arancione-calmo',190,90,1100],['paramecio-azzurro-calmo',100,200,1500]]);
+ await di(SP_TUT[0]);if(e!==epoca)return;
+ $('lente').style.display='none';$('lab').src='img/l-chino.jpg';fx('boing');
+ await di(SP_TUT[1]);if(e!==epoca)return;
+ lente([['bacillo-viola-ride',10,110,500],['cocco-verde-ride',200,100,450]]);fx('pernacchia');
+ await di(SP_TUT[2]);if(e!==epoca)return;
+ scaffale();
+}
+
+const RIQ=[[134,70],[328,70],[522,70],[716,70],[910,70],[134,478],[328,478],[522,478],[716,478],[910,478]];
+function scaffale(){suonaMusica();const e=pulisci();stato='scaffale';mostra('scaffale');$('stop').style.display='none';
+ document.querySelectorAll('.provetta').forEach(b=>b.remove());
+ const prima=!fatti.size;
+ P.forEach(([k],i)=>{const b=document.createElement('button');b.className='provetta'+(fatti.has(k)?' fatta':'')+(prima&&!i?' ora':'')+(!prima&&!fatti.has(k)?' invita':'');b.style.animationDelay=(i*.25)+'s';b.setAttribute('aria-label',k);
+  b.style.left=(278+RIQ[i][0]-88)+'px';b.style.top=(i<5?50:462)+'px';
+  b.innerHTML='<svg class="spunta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2eae4f" stroke="#fff" stroke-width="2"/><path d="M6.5 12.5l4 4 7-8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  b.onclick=()=>{if(fatti.has(k)||(prima&&i))return;fx('goccia');chino(k)};
+  $('rack').appendChild(b)});
+ aggiornaTappe();di(prima?DI.prima:DI.scegli);
+}
+
+/* Einstein si china, l'occhio va sull'oculare e la telecamera entra nella goccia */
+async function chino(k){const e=pulisci();stato='chino';posto=k;mostra('laboratorio');$('stop').style.display='flex';$('tappe').style.display='none';
+ $('lab').src='img/l-piedi.jpg';await aspetta(450);if(e!==epoca)return;
+ $('lab').src='img/l-chino.jpg';fx('boing');
+ const parlato=di(GOCCIA[k]);await aspetta(800);if(e!==epoca)return;
+ $('laboratorio').style.transition='';$('laboratorio').classList.add('zoom');
+ await aspetta(1100);await parlato;if(e!==epoca)return;
+ goccia(k);$('goccia').animate([{opacity:0},{opacity:1}],{duration:400,easing:'ease-out'});
+}
+
+function goccia(k){suonaMusica();const e=pulisci();stato='goccia';posto=k;mostra('goccia');$('stop').style.display='flex';
+ $('fondo').src=FONDI[k];
+ const germi=P.find(x=>x[0]===k)[1];
+ germi.forEach((g,i)=>{const d=document.createElement('button');d.className='germe';d.dataset.g=g;d.setAttribute('aria-label',g.replace('-',' '));
+  d.style.left=(250+i*400)+'px';d.style.top=(i===1?250:288)+'px';
+  d.innerHTML='<div class="corpo" style="animation-delay:-'+(i*.7)+'s"><img alt=""></div>';faccia(d,'calmo');
+  const c=document.createElement('div');c.className='croce';c.style.left='190px';c.style.top='0';
+  c.innerHTML='<svg viewBox="0 0 40 40" width="110" height="110"><path d="M7 7L33 33M33 7L7 33" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M7 7L33 33M33 7L7 33" stroke="#D6402F" stroke-width="7" stroke-linecap="round"/></svg>';
+  d.appendChild(c);d.onclick=()=>{if(scelta&&!occupato)usa(scelta,d)};$('germi').appendChild(d)});
+ for(const n of Object.keys(COSE)){const b=document.createElement('button');b.className='cosa';b.dataset.c=n;b.setAttribute('aria-label',n);
+  b.innerHTML='<img src="img/'+COSE[n]+'.webp" alt="">';b.addEventListener('pointerdown',ev=>prendi(ev,b));$('vassoio').appendChild(b)}
+ coda=[...germi];aggiornaTappe();
+ if(!fatti.size&&k==='pozzanghera')tutorial(e);else missione();
+}
+function faccia(d,umore){d.querySelector('img').src='img/g-'+d.dataset.g+'-'+umore+'.webp'}
+const colore=g=>g.split('-')[1];
+const germe=g=>document.querySelector('.germe[data-g="'+g+'"]');
+const cosa=n=>document.querySelector('.cosa[data-c="'+n+'"]');
+
+function missione(){const g=coda[0];occupato=false;return di(MISSIONE[colore(g)],colore(g))}
+
+/* le prime due le fa il gioco (una volta sola, alla prima goccia), la terza il bambino */
+async function tutorial(e){occupato=true;
+ await di(SP_TUT[3]);if(e!==epoca)return;
+ for(const [n,frase] of [['aglio',SP_TUT[4]],['sapone',SP_TUT[5]]]){
+  const d=germe(coda[0]);cosa(n).classList.add('ora');d.classList.add('qui');
+  const parlato=di(frase,colore(coda[0]));await aspetta(900);if(e!==epoca)return;
+  await vola(n,d);if(e!==epoca)return;
+  cosa(n).classList.remove('ora');d.classList.remove('qui');await ferma(d,e);await parlato;if(e!==epoca)return;
+  coda.shift();
+ }
+ cosa('cacciatore').classList.add('ora');await di(SP_TUT[6]);if(e!==epoca)return;cosa('cacciatore').classList.remove('ora');
+ await di(SP_TUT[7]);if(e!==epoca)return;missione();
+}
+
+/* la cosa vola dal vassoio al germe */
+function centro(el){const r=el.getBoundingClientRect(),p=$('palco').getBoundingClientRect(),s=p.width/1600;return [(r.left+r.width/2-p.left)/s,(r.top+r.height/2-p.top)/s]}
+function metti(x,y){const v=$('volo');v.style.left=(x-75)+'px';v.style.top=(y-75)+'px'}
+function prepara(n){const v=$('volo');v.innerHTML='<img src="img/'+COSE[n]+'.webp" alt="">';v.style.display='flex'}
+async function vola(n,d,da){prepara(n);const v=$('volo'),a=da||centro(cosa(n)),z=centro(d),q=cosa(n);metti(...a);q.style.opacity=.3;
+ await v.animate([{transform:'none'},{transform:'translate('+((z[0]-a[0])/2)+'px,'+((z[1]-a[1])/2-140)+'px) scale(1.2)'},{transform:'translate('+(z[0]-a[0])+'px,'+(z[1]-a[1])+'px)'}],{duration:da?250:800,easing:'ease-in-out',fill:'forwards'}).finished;
+ metti(...z);v.getAnimations().forEach(x=>x.cancel());q.style.opacity='';}
+function botto(x,y,colore){for(let i=0;i<18;i++){const p=document.createElement('i'),st=i%3===0,l=st?52:24+(i%4)*9,a=i/18*6.283,r=170+(i%5)*26;p.className='scheggia'+(st?' stella':'');
+ p.style.cssText+='left:'+(x-l/2)+'px;top:'+(y-l/2)+'px;width:'+l+'px;height:'+l+'px;background:'+(st?'#FFF27a':colore);$('goccia').appendChild(p);
+ p.animate([{transform:'scale(.3)',opacity:1},{transform:'translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r*.8+'px) rotate(200deg)',opacity:1,offset:.7},{transform:'translate('+Math.cos(a)*r*1.15+'px,'+(Math.sin(a)*r*.8+60)+'px) rotate(260deg)',opacity:0}],{duration:750,easing:'ease-out'}).finished.then(()=>p.remove())}}
+async function ferma(d,e){faccia(d,'paura');fx('paura');await aspetta(550);if(e!==epoca)return;
+ $('volo').style.display='none';faccia(d,'ko');d.classList.add('ko');d.disabled=true;const c=centro(d);botto(c[0],c[1],TINTE[colore(d.dataset.g)]);fx('splash');fx('ko');await aspetta(900)}
+
+/* trascinare, oppure toccare la cosa e poi il germe */
+function prendi(ev,b){if(occupato)return;ev.preventDefault();fx('tocco');
+ const n=b.dataset.c,x0=ev.clientX,y0=ev.clientY;let mosso=false;
+ const dove=q=>{const p=$('palco').getBoundingClientRect(),s=p.width/1600;return [(q.clientX-p.left)/s,(q.clientY-p.top)/s]};
+ document.querySelectorAll('.cosa').forEach(c=>c.classList.remove('scelta','ora'));b.classList.add('scelta');scelta=n;
+ const muovi=q=>{if(!mosso&&Math.hypot(q.clientX-x0,q.clientY-y0)<12)return;mosso=true;prepara(n);metti(...dove(q))};
+ const molla=q=>{removeEventListener('pointermove',muovi);removeEventListener('pointerup',molla);removeEventListener('pointercancel',molla);
+  if(!mosso)return;
+  $('volo').style.display='none';
+  const d=[...document.querySelectorAll('.germe:not(.ko)')].find(g=>{const r=g.getBoundingClientRect();return q.clientX>r.left&&q.clientX<r.right&&q.clientY>r.top&&q.clientY<r.bottom});
+  if(d&&!occupato)usa(n,d,dove(q))};
+ addEventListener('pointermove',muovi);addEventListener('pointerup',molla);addEventListener('pointercancel',molla);
+}
+
+async function usa(n,d,da){if(occupato||d.disabled)return;occupato=true;const e=epoca,g=coda[0];
+ $('freccia').style.display='none';document.querySelectorAll('.cosa').forEach(c=>c.classList.remove('scelta','ora'));scelta='';
+ await vola(n,d,da);if(e!==epoca)return;
+ const altro=d.dataset.g!==g, no=vietate(d.dataset.g,posto).includes(n);
+ if(altro||no){
+  $('volo').style.display='none';faccia(d,'ride');d.classList.add('no');d.querySelector('.croce').style.display='block';fx('pernacchia');fx('risata');
+  errori++; await dettoSbagliato(); if(e!==epoca)return;
+  if(altro){const giusto=germe(g),c=centro(giusto);freccia(c[0],c[1]-60);giusto.classList.add('qui');await di(SERVE[colore(g)],colore(g));if(e!==epoca)return;giusto.classList.remove('qui')}
+  else{const buona=Object.keys(COSE).find(x=>x==='sapone'&&!vietate(g,posto).includes(x))||'cacciatore';
+   await di(NONVA[n]);if(e!==epoca)return;cosa(buona).classList.add('ora');const c=centro(cosa(buona));freccia(c[0],c[1]-70);await di(USA[buona]);if(e!==epoca)return}
+  d.classList.remove('no');d.querySelector('.croce').style.display='none';faccia(d,'calmo');occupato=false;return;
+ }
+ await ferma(d,e);if(e!==epoca)return;
+ await di(SP_BRAVO);if(e!==epoca)return;
+ coda.shift();coda.length?missione():puliti(e);
+}
+
+/* INTRUSI BUFFI: un germe si affaccia a goccia finita
+   INTRUSI-MAX: 2 personaggi, uno ogni 3 livelli */
+const BUFFI=[['ameba-arancione','pernacchia'],['paramecio-rosa','starnuto']];
+function affaccia(){const [g,s]=BUFFI[(fatti.size/3-1)%2],b=$('buffo');b.querySelector('img').src='img/g-'+g+'-ride.webp';
+ b.style.display='block';b.style.left='1350px';b.style.top='600px';b.animate([{transform:'translateX(320px)'},{transform:'translateX(0) rotate(-14deg)'},{transform:'translateX(20px) rotate(10deg)'},{transform:'none'}],{duration:900,easing:'ease-out'});fx(s)}
+
+/* DISTRAZIONI (skill gioco-accattivante): mentre il bambino pensa un germe si affaccia in basso a destra, fa il buffo e se ne va; una riga = un personaggio */
+const DISTRAZIONI=[['ameba-arancione','pernacchia'],['paramecio-rosa','starnuto'],['spirillo-verde','risata']];
+let turno=0,prossima=0;
+function distrai(){const [g,s]=DISTRAZIONI[turno++%DISTRAZIONI.length],b=$('buffo');b.querySelector('img').src='img/g-'+g+'-ride.webp';
+ b.style.display='block';b.style.left='1340px';b.style.top='620px';fx(s);
+ b.animate([{transform:'translateX(320px)'},{transform:'translateX(0) rotate(-14deg)',offset:.2},{transform:'rotate(360deg) scale(1.1)',offset:.5},{transform:'rotate(370deg)',offset:.8},{transform:'translateX(340px) rotate(400deg)'}],{duration:4000,easing:'ease-in-out'}).finished.then(()=>b.style.display='none',()=>{})}
+setInterval(()=>{const t=Date.now();if(stato!=='goccia'||occupato||document.hidden){prossima=Math.max(prossima,t+12000);return}if(t>prossima){prossima=t+25000+Math.random()*20000;distrai()}},1000);
+window.__distrazioni=DISTRAZIONI.map(d=>d[0]);
+async function festa(e){const n=$('einGioco');n.animate([{transform:'none'},{transform:'translateY(-40px) rotate(-12deg)'},{transform:'none'},{transform:'translateY(-40px) rotate(12deg)'},{transform:'none'}],{duration:900,iterations:2});
+ for(const d of document.querySelectorAll('.germe')){if(e!==epoca)return;const c=centro(d);botto(c[0],c[1],TINTE[colore(d.dataset.g)]);await aspetta(330)}}
+async function puliti(e){fatti.add(posto);localStorage.setItem('microscopio-fatti',JSON.stringify([...fatti]));localStorage.setItem('microscopio-liv',fatti.size);
+ occupato=true;aggiornaTappe();$('vassoio').textContent='';$('vassoio').style.display='none';fx('vittoria');festa(e);
+ if(fatti.size%3===0&&fatti.size<P.length)affaccia();
+ await di(DI.fermi);if(e!==epoca)return;
+ if(fatti.size>=P.length)return fine();
+ const a=$('avanti');a.style.display='flex';a.classList.add('ora');a.onclick=()=>{fx('tocco');scaffale()};
+}
+
+/* ---------- fine: Einstein, poi il badge e il suo video ---------- */
+async function fine(){const e=pulisci();stato='fine';mostra('laboratorio');$('lab').src='img/l-parla.jpg';$('lab').classList.add('viva');aggiornaTappe();
+ localStorage.setItem('microscopio-finita','1');fx('vittoria');
+ await di(DI.finale);if(e!==epoca)return;
+ premioFinale();
+}
+function premioFinale(){const dai=()=>{const b=(window.BADGE||[]).find(x=>x[0]==='microscopio');if(b)window.PREMIAZIONE(b,'/giochi-junior/')};
+ if(window.BADGE)return dai();const s=document.createElement('script');s.src='/giochi-junior/badge.js';s.onload=dai;s.onerror=()=>{const a=$('avanti');a.style.top='560px';a.style.display='flex';a.classList.add('ora');a.onclick=titolo};document.head.appendChild(s)}
+window.PREMIAZIONE=(b,base)=>{if($('premio'))return true;const d=document.createElement('div');d.id='premio';d.setAttribute('role','dialog');
+ d.innerHTML='<button type="button" aria-label="Avanti"><span>Hai vinto il badge:</span><b></b>'+b[2]+'<em><svg width="56" height="56" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="#2C2C2C" stroke="#2C2C2C" stroke-width="2" stroke-linejoin="round"/></svg></em></button>';
+ d.querySelector('b').textContent=b[1];
+ ['pointerdown','pointerup','click'].forEach(n=>d.addEventListener(n,x=>x.stopPropagation()));
+ document.body.appendChild(d);
+ const v=new Audio(base+'voci/badge-microscopio.mp3');v.muted=muto;v.play().catch(()=>{});
+ d.querySelector('button').onclick=()=>{v.pause();d.remove();musica.pause();window.EJ&&window.EJ.consegnaOra&&window.EJ.consegnaOra()};
+ return true};
+
+$('stop').onclick=()=>{fx('tocco');scaffale()};
+
+/* ---------- adattamento allo schermo, pausa a pagina nascosta ---------- */
+function adatta(){const s=Math.min(innerWidth/1600,innerHeight/900);$('palco').style.transform='scale('+s+') translate(-800px,-450px)'}
+addEventListener('resize',adatta);adatta();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){musica.pause();voce.pause()}else if(iniziato&&!$('premio'))musica.play().catch(()=>{})});
+for(const n of Object.values(COSE).concat(P.flatMap(p=>p[1].flatMap(g=>['calmo','paura','ride','ko'].map(u=>'g-'+g+'-'+u))),'e-parla','l-piedi','l-chino','l-parla')){new Image().src='img/'+n+(n.startsWith('l-')?'.jpg':'.webp')}
+
+/* ---------- per le prove e per i controlli ---------- */
+window.__sfondo=()=>Object.values(FONDI);
+window.__collisioni={oggetti:()=>{const o=[],vis=el=>el&&el.offsetParent!==null&&getComputedStyle(el).display!=='none';
+ const su=(nome,tipo,el,x)=>{if(vis(el))o.push({nome,tipo,el,...x})};
+ if(stato==='goccia'){document.querySelectorAll('.germe').forEach((g,i)=>su('germe '+(i+1),'solido',g,{volto:true}));su('vassoio','solido',$('vassoio'),{intero:true});su('einstein','solido',$('einGioco'),{volto:true,intero:true})}
+ if(stato==='scaffale')su('einstein','solido',$('einLab'),{volto:true,intero:true});
+ su('fumetto','scritta',$('fumetto'),{intero:true});su('tappe','scritta',$('tappe'),{intero:true});su('audio','scritta',$('audio'),{intero:true});su('stop','scritta',$('stop'),{intero:true});su('avanti','scritta',$('avanti'),{intero:true});
+ return o}};
+window.__gioco={titolo,intro,scaffale,chino,goccia,fine,P,fatti,vietate,COSE,
+ stato:()=>({stato,posto,occupato,coda:[...coda],fatti:fatti.size,errori}),
+ salta:n=>{fatti.clear();P.slice(0,n).forEach(p=>fatti.add(p[0]))}};
+titolo();
+</script>
+</body>
+</html>
