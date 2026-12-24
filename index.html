@@ -27,7 +27,8 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 #laboratorio{transition:transform 1.1s cubic-bezier(.6,0,.8,.4);transform-origin:953px 618px}
 #laboratorio.zoom{transform:scale(9)}
 #lente{position:absolute;left:1010px;top:200px;width:430px;height:430px;border-radius:50%;border:16px solid #2C2C2C;background:#bfe6e0;display:none;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.35)}
-#lente img{position:absolute;width:200px;height:200px}
+#lente img{position:absolute;width:150px;height:150px}
+#stOmbra{position:absolute;left:12px;bottom:8px;width:230px;height:52px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent)}
 
 #rack{position:absolute;inset:0;transform-origin:800px 884px;transform:scale(.76)}
 #fila{position:absolute;left:278px;top:0;width:1044px;height:900px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
@@ -72,6 +73,10 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 #freccia{position:absolute;width:110px;height:130px;display:none;z-index:9;pointer-events:none;animation:su .5s infinite alternate}
 @keyframes su{to{transform:translateY(-22px)}}
 
+#einStoria{left:6px;bottom:30px;width:240px}
+.stg{position:absolute}
+.stg img{width:100%;animation:dondola 1.6s ease-in-out infinite alternate}
+#fumetto.storia{left:270px;width:1290px}
 #einGioco{left:14px;top:20px;width:170px}
 #fumetto{position:absolute;left:200px;top:120px;width:1200px;min-height:96px;display:none;align-items:center;justify-content:center;gap:22px;padding:12px 30px;background:#fff;border:7px solid #2C2C2C;border-radius:40px;font-size:44px;font-weight:800;text-align:center;z-index:7}
 #fumetto.sotto{top:794px;min-height:84px;padding:6px 30px}
@@ -100,6 +105,12 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 
  <section class="scena" id="laboratorio">
   <img class="sfondo" id="lab" src="img/l-piedi.jpg" alt="">
+ </section>
+ <section class="scena" id="storia">
+  <img class="sfondo" id="stSfondo" src="img/s-terra.jpg" alt="">
+  <div id="stGermi"></div>
+  <div id="stOmbra"></div>
+  <img class="einstein" id="einStoria" src="img/e-muto.webp" alt="">
  </section>
  <div id="lente"></div>
 
@@ -136,7 +147,8 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 // <<TESTI
 const SP_SBAGLIATO="Hai sbagliato.";
 const SP_BRAVO="Bravo! Hai fatto bene.";
-const SP_TUT=["Nella goccia vivono germi piccolissimi.","Con il microscopio li vediamo.","Alcuni germi ci fanno stare male.","Non tutte le cose vanno bene.","L'aglio ferma il germe verde.","Il sapone ferma il germe azzurro.","Il germe blu mangia i germi.","Tocca a te."];
+const SP_STORIA=["Ciao! Oggi cerchiamo i germi.","Guarda la terra. Vedi dei germi?","Sono così piccoli che non si vedono.","Con la lente, eccoli! Vivono nella terra.","Vivono nell'acqua, anche nel mare.","Vivono anche dentro la nostra bocca.","I germi sono vivi: si muovono.","Il germe blu ne mangia un altro.","Poi un germe diventa due.","E due germi diventano quattro!","Tanti germi sono buoni: fanno lo yogurt.","Alcuni germi invece ci fanno stare male.","Con il microscopio li vediamo grandi.","Adesso guardiamo cosa c'è nelle provette."];
+const SP_TUT=["Non tutte le cose vanno bene.","L'aglio ferma il germe verde.","Il sapone ferma il germe azzurro.","Il germe blu mangia i germi.","Tocca a te."];
 const DI={
  prima:"Tocca la provetta della pozzanghera.",
  scegli:"Tocca una provetta.",
@@ -149,7 +161,8 @@ const SERVE={verde:"Prima il germe verde.",viola:"Prima il germe viola.",azzurro
 const NONVA={aglio:"L'aglio non ferma questo germe.",aceto:"L'aceto non ferma questo germe.",cacciatore:"Il cacciatore non ferma questo germe."};
 const USA={sapone:"Porta qui il sapone.",cacciatore:"Porta qui il germe cacciatore."};
 // TESTI>>
-const VOCI=/*VOCEG*/{"Hai sbagliato.": "e-f31ca51a3a.mp3", "Bravo! Hai fatto bene.": "e-4549c1b18b.mp3", "Nella goccia vivono germi piccolissimi.": "e-48f41b2220.mp3", "Con il microscopio li vediamo.": "e-dc734fc1a9.mp3", "Alcuni germi ci fanno stare male.": "e-1eba9d8813.mp3", "Non tutte le cose vanno bene.": "e-b6fc4507be.mp3", "L'aglio ferma il germe verde.": "e-dfb07eda79.mp3", "Il sapone ferma il germe azzurro.": "e-0cae048b3b.mp3", "Il germe blu mangia i germi.": "e-3db8f1349b.mp3", "Tocca a te.": "e-8b67ef833d.mp3", "Tocca la provetta della pozzanghera.": "e-58761c9c21.mp3", "Tocca una provetta.": "e-0a825db72b.mp3", "Hai fermato tutti i germi!": "e-7555b56455.mp3", "Hai visto tutte le dieci gocce!": "e-eb741b128b.mp3", "Ecco una goccia di pozzanghera.": "e-64533c2688.mp3", "Ecco una goccia di palude.": "e-ce06639b1a.mp3", "Ecco una goccia di fogna.": "e-e0e7a0574a.mp3", "Ecco una goccia di mare.": "e-78f853e82f.mp3", "Ecco una goccia dalla bottiglia.": "e-9f37812865.mp3", "Ecco una goccia dal vaso.": "e-ad94a5ab11.mp3", "Ecco una goccia di terra.": "e-953e6fa1ce.mp3", "Ecco una goccia di yogurt.": "e-7af922e4eb.mp3", "Ecco una goccia di saliva.": "e-c3348638c3.mp3", "Ecco lo sporco delle mani.": "e-d0c1b46147.mp3", "Porta una cosa sul germe verde.": "e-bbc7a74b59.mp3", "Porta una cosa sul germe viola.": "e-f6c9bade7c.mp3", "Porta una cosa sul germe azzurro.": "e-7d99446f19.mp3", "Porta una cosa sul germe rosa.": "e-0407923d8b.mp3", "Porta una cosa sul germe arancione.": "e-fa71b977e6.mp3", "Prima il germe verde.": "e-31845af07e.mp3", "Prima il germe viola.": "e-84eff12f7e.mp3", "Prima il germe azzurro.": "e-fbc537ac43.mp3", "Prima il germe rosa.": "e-522eef3751.mp3", "Prima il germe arancione.": "e-ee3d2f710e.mp3", "L'aglio non ferma questo germe.": "e-398a9029c0.mp3", "L'aceto non ferma questo germe.": "e-0346c8fccb.mp3", "Il cacciatore non ferma questo germe.": "e-ecc44c3489.mp3", "Porta qui il sapone.": "e-4612d19a8c.mp3", "Porta qui il germe cacciatore.": "e-0b3cf5bf40.mp3"}/*FINE*/;
+const BOCCA=/*BOCCA*/{"e-f31ca51a3a.mp3": "022132222322123", "e-4549c1b18b.mp3": "333333332233230323332211", "e-a0d8752722.mp3": "33333213223331323333223310", "e-37633c685d.mp3": "2322220321321000000003232323223210", "e-6078b07875.mp3": "333332312223222332333232311", "e-9ed295949a.mp3": "33333332231231233201111111000333333331332321", "e-76801dc3f9.mp3": "232333333203223233332232100", "e-dc3b61bd88.mp3": "2333333332233233333122232032111", "e-5e0051e9e8.mp3": "03132232333332321001133221332012", "e-87a04f1e8f.mp3": "332323233220333333233312210", "e-e06c21e07e.mp3": "033333332332333223332102", "e-f18147393a.mp3": "222332232232333222232102221000", "e-124e8a1c34.mp3": "121323223333232223111232332322312210", "e-3745a6c3ec.mp3": "23333232333323232332223323330012", "e-7ea045d1e5.mp3": "132333313233333233233331", "e-52f68ff59f.mp3": "03223322333232333333333310322011", "e-b6fc4507be.mp3": "3323232332322333223223", "e-dfb07eda79.mp3": "33333321233233223232232322231000", "e-0cae048b3b.mp3": "13212032232132233232232132233100", "e-3db8f1349b.mp3": "333323233313333323323321122", "e-8b67ef833d.mp3": "32313100", "e-58761c9c21.mp3": "03233313331333231233333211111", "e-0a825db72b.mp3": "13133233302311", "e-7555b56455.mp3": "232132322332031322223333223223", "e-eb741b128b.mp3": "3333331132320323133233332022211", "e-64533c2688.mp3": "032032332323132303223322112", "e-ce06639b1a.mp3": "032032332313221322232211", "e-e0e7a0574a.mp3": "0230333232332332233321221100", "e-78f853e82f.mp3": "13203333231332333333212", "e-9f37812865.mp3": "223032233132321303323211", "e-ad94a5ab11.mp3": "1320332333132033222232223211", "e-953e6fa1ce.mp3": "03103222332313222221333", "e-7af922e4eb.mp3": "223132331313223322321111", "e-c3348638c3.mp3": "2320333232132213233320", "e-d0c1b46147.mp3": "232103321232133333233321", "e-bbc7a74b59.mp3": "131232323232322323223211", "e-f6c9bade7c.mp3": "22203213323223212323233332221000", "e-7d99446f19.mp3": "0321223132223213331322232222322321", "e-0407923d8b.mp3": "13122313213133313323323212211", "e-fa71b977e6.mp3": "032033233232132332333323223210", "e-31845af07e.mp3": "32332223233332233210", "e-84eff12f7e.mp3": "1323323223232232100", "e-fbc537ac43.mp3": "032331323323322321", "e-522eef3751.mp3": "3333233232333322211", "e-ee3d2f710e.mp3": "3333331033233323332333333233210", "e-398a9029c0.mp3": "0332333223332232323132322321", "e-0346c8fccb.mp3": "3323313213332232331313232233200", "e-ecc44c3489.mp3": "03221313323223232313232233320122", "e-4612d19a8c.mp3": "0323132132333210", "e-0b3cf5bf40.mp3": "032031332233332332323333322123"}/*FINEB*/;
+const VOCI=/*VOCEG*/{"Hai sbagliato.": "e-f31ca51a3a.mp3", "Bravo! Hai fatto bene.": "e-4549c1b18b.mp3", "Ciao! Oggi cerchiamo i germi.": "e-a0d8752722.mp3", "Guarda la terra. Vedi dei germi?": "e-37633c685d.mp3", "Sono così piccoli che non si vedono.": "e-6078b07875.mp3", "Con la lente, eccoli! Vivono nella terra.": "e-9ed295949a.mp3", "Vivono nell'acqua, anche nel mare.": "e-76801dc3f9.mp3", "Vivono anche dentro la nostra bocca.": "e-dc3b61bd88.mp3", "I germi sono vivi: si muovono.": "e-5e0051e9e8.mp3", "Il germe blu ne mangia un altro.": "e-87a04f1e8f.mp3", "Poi un germe diventa due.": "e-e06c21e07e.mp3", "E due germi diventano quattro!": "e-f18147393a.mp3", "Tanti germi sono buoni: fanno lo yogurt.": "e-124e8a1c34.mp3", "Alcuni germi invece ci fanno stare male.": "e-3745a6c3ec.mp3", "Con il microscopio li vediamo grandi.": "e-7ea045d1e5.mp3", "Adesso guardiamo cosa c'è nelle provette.": "e-52f68ff59f.mp3", "Non tutte le cose vanno bene.": "e-b6fc4507be.mp3", "L'aglio ferma il germe verde.": "e-dfb07eda79.mp3", "Il sapone ferma il germe azzurro.": "e-0cae048b3b.mp3", "Il germe blu mangia i germi.": "e-3db8f1349b.mp3", "Tocca a te.": "e-8b67ef833d.mp3", "Tocca la provetta della pozzanghera.": "e-58761c9c21.mp3", "Tocca una provetta.": "e-0a825db72b.mp3", "Hai fermato tutti i germi!": "e-7555b56455.mp3", "Hai visto tutte le dieci gocce!": "e-eb741b128b.mp3", "Ecco una goccia di pozzanghera.": "e-64533c2688.mp3", "Ecco una goccia di palude.": "e-ce06639b1a.mp3", "Ecco una goccia di fogna.": "e-e0e7a0574a.mp3", "Ecco una goccia di mare.": "e-78f853e82f.mp3", "Ecco una goccia dalla bottiglia.": "e-9f37812865.mp3", "Ecco una goccia dal vaso.": "e-ad94a5ab11.mp3", "Ecco una goccia di terra.": "e-953e6fa1ce.mp3", "Ecco una goccia di yogurt.": "e-7af922e4eb.mp3", "Ecco una goccia di saliva.": "e-c3348638c3.mp3", "Ecco lo sporco delle mani.": "e-d0c1b46147.mp3", "Porta una cosa sul germe verde.": "e-bbc7a74b59.mp3", "Porta una cosa sul germe viola.": "e-f6c9bade7c.mp3", "Porta una cosa sul germe azzurro.": "e-7d99446f19.mp3", "Porta una cosa sul germe rosa.": "e-0407923d8b.mp3", "Porta una cosa sul germe arancione.": "e-fa71b977e6.mp3", "Prima il germe verde.": "e-31845af07e.mp3", "Prima il germe viola.": "e-84eff12f7e.mp3", "Prima il germe azzurro.": "e-fbc537ac43.mp3", "Prima il germe rosa.": "e-522eef3751.mp3", "Prima il germe arancione.": "e-ee3d2f710e.mp3", "L'aglio non ferma questo germe.": "e-398a9029c0.mp3", "L'aceto non ferma questo germe.": "e-0346c8fccb.mp3", "Il cacciatore non ferma questo germe.": "e-ecc44c3489.mp3", "Porta qui il sapone.": "e-4612d19a8c.mp3", "Porta qui il germe cacciatore.": "e-0b3cf5bf40.mp3"}/*FINE*/;
 
 const $=id=>document.getElementById(id), aspetta=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- le dieci provette: germi veri per quel posto ---------- */
@@ -185,14 +198,18 @@ function di(testo,bollo){const e=epoca;filaVoce=filaVoce.then(()=>e===epoca?parl
 function parla(testo,bollo,e){return new Promise(fine=>{
  const f=$('fumetto');f.style.display='flex';f.querySelector('.testo').textContent=testo;
  const b=f.querySelector('.bollo');b.style.display=bollo?'block':'none';b.style.background=TINTE[bollo]||'';
- const bocche=[$('einLab'),$('einGioco')];let chiuso=false,t=0,g=0;
- const basta=()=>{if(chiuso)return;chiuso=true;clearInterval(t);clearTimeout(g);voce.onended=voce.onerror=null;bocche.forEach(i=>i.src='img/e-muto.webp');fine()};
+ const bocche=[$('einLab'),$('einGioco'),$('einStoria')];let chiuso=false,t=0,g=0;
+ const basta=()=>{if(chiuso)return;chiuso=true;clearInterval(t);clearTimeout(g);voce.onended=voce.onerror=null;bocca(bocche,0);fine()};
  if(!VOCI[testo]){g=setTimeout(basta,1800);return}
  voce.src='voci/'+VOCI[testo];voce.muted=muto;voce.onended=voce.onerror=basta;musica.volume=.07;
- let k=0;t=setInterval(()=>{if(e!==epoca){basta();return}const a=(k++%2)?'img/e-parla.webp':'img/e-muto.webp';bocche.forEach(i=>i.src=a)},170);
+ const onda=BOCCA[VOCI[testo]]||'';t=setInterval(()=>{if(e!==epoca){basta();return}const i=Math.floor(voce.currentTime/.09),v=+(onda[i]||0);bocca(bocche,v===0?0:v===3?2:(v===2&&i%2)?3:1)},45);
  g=setTimeout(basta,7000);
  voce.play().catch(()=>{clearTimeout(g);g=setTimeout(basta,1800)});
 }).then(()=>{musica.volume=.14})}
+/* 0 chiusa, 1 socchiusa, 2 spalancata, 3 tonda: Einstein in piedi al tavolo muove la bocca anche lui */
+const BOCCHE=['muto','mezza','parla','tonda'], TAVOLO=['piedi','mezza','parla','tonda'];
+function bocca(figure,n){const a='img/e-'+BOCCHE[n]+'.webp';figure.forEach(i=>{if(i.getAttribute('src')!==a)i.src=a});
+ const L=$('lab');if(/l-(piedi|mezza|parla|tonda)/.test(L.getAttribute('src'))){const b='img/l-'+TAVOLO[n]+'.jpg';if(L.getAttribute('src')!==b)L.src=b}}
 function dettoSbagliato(){return di(SP_SBAGLIATO)}
 function zitta(){voce.pause();filaVoce=Promise.resolve();$('fumetto').style.display='none'}
 const ALTOPARLANTE=m=>'<svg width="54" height="50" viewBox="0 0 48 44"><path d="M4 15H13L25 4V40L13 29H4Z" fill="#2C2C2C" stroke="#2C2C2C" stroke-width="3" stroke-linejoin="round"/>'+(m?'<path d="M31 15l13 14M44 15L31 29" stroke="#D6402F" stroke-width="6" stroke-linecap="round"/>':'<path d="M31 14q7 8 0 16M37 8q13 14 0 28" fill="none" stroke="#2C2C2C" stroke-width="5" stroke-linecap="round"/>')+'</svg>';
@@ -201,9 +218,9 @@ $('audio').onclick=()=>{muto=!muto;voce.muted=muto;musica.muted=muto;Object.valu
 
 /* ---------- schermate ---------- */
 function suonaMusica(){iniziato=true;if(!muto)musica.play().catch(()=>{})}
-function mostra(...ids){$('fumetto').classList.toggle('sotto',ids.includes('laboratorio'));$('laboratorio').classList.toggle('su',!ids.includes('titolo'));for(const n of ['laboratorio','titolo','scaffale','goccia'])$(n).classList.toggle('on',ids.includes(n))}
-function pulisci(){epoca++;zitta();coda=[];scelta='';occupato=true;$('freccia').style.display='none';$('volo').style.display='none';$('lente').style.display='none';$('buffo').style.display='none';$('avanti').style.display='none';$('stop').style.display='none';$('buffo').getAnimations().forEach(x=>x.cancel());
- $('lab').classList.remove('viva');$('avanti').style.top='';$('laboratorio').style.transition='none';$('laboratorio').classList.remove('zoom');$('germi').textContent='';$('vassoio').textContent='';$('vassoio').style.display='';return epoca}
+function mostra(...ids){$('fumetto').classList.toggle('sotto',ids.includes('laboratorio')||ids.includes('storia'));$('fumetto').classList.toggle('storia',ids.includes('storia'));$('laboratorio').classList.toggle('su',!ids.includes('titolo'));for(const n of ['laboratorio','titolo','scaffale','goccia','storia'])$(n).classList.toggle('on',ids.includes(n))}
+function pulisci(){epoca++;zitta();coda=[];scelta='';occupato=true;$('freccia').style.display='none';$('volo').style.display='none';$('lente').style.display='none';$('lente').style.left='';$('buffo').style.display='none';$('avanti').style.display='none';$('stop').style.display='none';$('buffo').getAnimations().forEach(x=>x.cancel());
+ $('lab').classList.remove('viva');$('lab').style.top='';$('avanti').style.top='';$('laboratorio').style.transition='none';$('laboratorio').classList.remove('zoom');$('germi').textContent='';$('stGermi').textContent='';$('vassoio').textContent='';$('vassoio').style.display='';return epoca}
 function aggiornaTappe(){const t=$('tappe');t.style.display='flex';t.innerHTML=P.map((x,i)=>'<i class="'+(i<fatti.size?'fatta':i===fatti.size&&stato==='goccia'?'ora':'')+'"></i>').join('')+'<b>'+fatti.size+' / '+P.length+'</b>'}
 function freccia(x,y){const f=$('freccia');f.style.display='block';f.style.left=(x-55)+'px';f.style.top=(y-140)+'px'}
 
@@ -216,14 +233,42 @@ $('play').onclick=()=>{
 /* che cos'è il gioco: la goccia piena di germi, poi il microscopio */
 function lente(germi){const l=$('lente');l.textContent='';l.style.display='block';
  germi.forEach(([n,x,y,d])=>{const i=document.createElement('img');i.src='img/g-'+n+'.webp';i.style.left=x+'px';i.style.top=y+'px';i.animate([{transform:'translateY(-10px) rotate(-6deg)'},{transform:'translateY(14px) rotate(8deg)'}],{duration:d,iterations:Infinity,direction:'alternate'});l.appendChild(i)})}
-async function intro(){const e=pulisci();stato='intro';mostra('laboratorio');$('lab').classList.add('viva');$('tappe').style.display='none';$('stop').style.display='flex';
- lente([['bacillo-verde-calmo',20,50,1300],['cocco-arancione-calmo',190,90,1100],['paramecio-azzurro-calmo',100,200,1500]]);
- await di(SP_TUT[0]);if(e!==epoca)return;
- $('lente').style.display='none';$('lab').src='img/l-chino.jpg';fx('boing');
- await di(SP_TUT[1]);if(e!==epoca)return;
- lente([['bacillo-viola-ride',10,110,500],['cocco-verde-ride',200,100,450]]);fx('pernacchia');
- await di(SP_TUT[2]);if(e!==epoca)return;
- scaffale();
+/* introduzione: che cosa sono i germi e dove vivono (Valerio 24/12: «fai l'introduzione più completa… mostra questi germi, l'interazione») */
+function stg(n,x,y,d){const c=document.createElement('div');c.className='stg';c.style.cssText='left:'+x+'px;top:'+y+'px;width:'+d+'px;height:'+d+'px';
+ c.innerHTML='<img src="img/g-'+n+'.webp" alt="">';c.firstChild.style.animationDelay='-'+(x%7)/5+'s';$('stGermi').appendChild(c);
+ c.animate([{transform:'scale(0)'},{transform:'scale(1)'}],{duration:450,easing:'cubic-bezier(.2,1.6,.4,1)'});return c}
+/* il posto nuovo resta: due animazioni di fila sullo stesso germe si cancellavano e i quattro germi diventavano tre */
+function nuota(c,dx,dy,ms){c.style.left=(c.offsetLeft+dx)+'px';c.style.top=(c.offsetTop+dy)+'px';
+ return c.animate([{translate:(-dx)+'px '+(-dy)+'px'},{translate:'0px 0px'}],{duration:ms,easing:'ease-in-out'}).finished}
+function posto_(f){mostra('storia');$('stSfondo').src='img/s-'+f+'.jpg';$('stGermi').textContent='';$('lente').style.display='none';
+ $('storia').animate([{opacity:0},{opacity:1}],{duration:300})}
+async function intro(){const e=pulisci();stato='intro';mostra('laboratorio');$('lab').src='img/l-piedi.jpg';$('lab').style.top='0px';$('tappe').style.display='none';$('stop').style.display='flex';
+ const S=SP_STORIA, dico=async(s)=>{await di(s);if(e!==epoca)throw 0;await aspetta(250);if(e!==epoca)throw 0};
+ try{
+  await dico(S[0]);
+  posto_('terra');await dico(S[1]);
+  await dico(S[2]);
+  lente([['bacillo-viola-calmo',30,175,700],['cocco-verde-calmo',124,24,900],['paramecio-rosa-calmo',218,175,800]]);$('lente').style.left='585px';fx('boing');await dico(S[3]);
+  posto_('mare');nuota(stg('paramecio-azzurro-calmo',300,220,300),260,70,3500);nuota(stg('spirillo-azzurro-calmo',900,350,300),-220,-90,3500);nuota(stg('bacillo-verde-calmo',1200,160,240),-140,120,3500);fx('splash');await dico(S[4]);
+  posto_('saliva');stg('cocco-rosa-calmo',450,260,280);stg('cocco-arancione-calmo',840,360,280);stg('spirillo-verde-calmo',1200,230,280);await dico(S[5]);
+  posto_('pozzanghera');const m=[stg('cocco-arancione-calmo',320,240,260),stg('bacillo-azzurro-calmo',700,380,260),stg('paramecio-rosa-calmo',1150,200,280)];
+  nuota(m[0],90,190,2600);nuota(m[1],60,-240,2600);nuota(m[2],-90,230,2600);await dico(S[6]);
+  posto_('pozzanghera');const preda=stg('bacillo-verde-calmo',1050,330,210),mangia=stg('ameba-blu-calmo',380,260,360);
+  const frase=di(S[7]);await aspetta(500);if(e!==epoca)return;preda.firstChild.src='img/g-bacillo-verde-paura.webp';fx('paura');
+  await nuota(mangia,600,20,1200);if(e!==epoca)return;fx('splash');
+  preda.animate([{transform:'scale(1)',opacity:1},{transform:'translate(-20px,0) scale(0)',opacity:0}],{duration:500,fill:'forwards'});
+  mangia.animate([{scale:1},{scale:1.3},{scale:1.15}],{duration:600,fill:'forwards'});await frase;await aspetta(400);if(e!==epoca)return;
+  posto_('pozzanghera');const uno=stg('cocco-viola-calmo',665,290,270);const f8=di(S[8]);await aspetta(700);if(e!==epoca)return;
+  uno.animate([{transform:'none'},{transform:'scale(1.5,.8)'}],{duration:500}).finished.then(()=>{},()=>{});await aspetta(500);if(e!==epoca)return;
+  const due=stg('cocco-viola-calmo',665,290,270);fx('tocco');nuota(uno,-260,0,500);nuota(due,260,0,500);await f8;await aspetta(250);if(e!==epoca)return;
+  const f9=di(S[9]);await aspetta(500);if(e!==epoca)return;const tre=stg('cocco-viola-calmo',405,290,270),quat=stg('cocco-viola-calmo',925,290,270);fx('tocco');
+  nuota(uno,0,-170,250);nuota(tre,0,190,250);nuota(due,0,-170,250);nuota(quat,0,190,250);await f9;await aspetta(500);if(e!==epoca)return;
+  posto_('yogurt');stg('bacillo-rosa-calmo',340,240,290);stg('cocco-viola-calmo',660,120,270);stg('bacillo-azzurro-calmo',1090,240,290);const vaso=document.createElement('img');vaso.src='img/c-yogurt.webp';vaso.style.cssText='position:absolute;left:670px;top:392px;width:250px';$('stGermi').appendChild(vaso);await dico(S[10]);
+  posto_('mani');stg('ameba-viola-ride',480,240,340);stg('spirillo-verde-ride',1000,300,340);fx('pernacchia');await dico(S[11]);
+  mostra('laboratorio');$('stGermi').textContent='';$('lab').src='img/l-chino.jpg';fx('boing');lente([['bacillo-viola-calmo',30,175,700],['cocco-verde-calmo',124,24,900],['paramecio-azzurro-calmo',218,175,800]]);$('lente').style.left='40px';await dico(S[12]);
+  $('lente').style.display='none';$('lab').src='img/l-piedi.jpg';await dico(S[13]);
+ }catch(x){if(x)throw x;return}
+ if(e!==epoca)return;scaffale();
 }
 
 const RIQ=[[134,70],[328,70],[522,70],[716,70],[910,70],[134,478],[328,478],[522,478],[716,478],[910,478]];
@@ -271,16 +316,16 @@ function missione(){const g=coda[0];occupato=false;return di(MISSIONE[colore(g)]
 
 /* le prime due le fa il gioco (una volta sola, alla prima goccia), la terza il bambino */
 async function tutorial(e){occupato=true;
- await di(SP_TUT[3]);if(e!==epoca)return;
- for(const [n,frase] of [['aglio',SP_TUT[4]],['sapone',SP_TUT[5]]]){
+ await di(SP_TUT[0]);if(e!==epoca)return;
+ for(const [n,frase] of [['aglio',SP_TUT[1]],['sapone',SP_TUT[2]]]){
   const d=germe(coda[0]);cosa(n).classList.add('ora');d.classList.add('qui');
   const parlato=di(frase,colore(coda[0]));await aspetta(900);if(e!==epoca)return;
   await vola(n,d);if(e!==epoca)return;
   cosa(n).classList.remove('ora');d.classList.remove('qui');await ferma(d,e);await parlato;if(e!==epoca)return;
   coda.shift();
  }
- cosa('cacciatore').classList.add('ora');await di(SP_TUT[6]);if(e!==epoca)return;cosa('cacciatore').classList.remove('ora');
- await di(SP_TUT[7]);if(e!==epoca)return;missione();
+ cosa('cacciatore').classList.add('ora');await di(SP_TUT[3]);if(e!==epoca)return;cosa('cacciatore').classList.remove('ora');
+ await di(SP_TUT[4]);if(e!==epoca)return;missione();
 }
 
 /* la cosa vola dal vassoio al germe */
@@ -374,7 +419,7 @@ $('stop').onclick=()=>{fx('tocco');scaffale()};
 function adatta(){const s=Math.min(innerWidth/1600,innerHeight/900);$('palco').style.transform='scale('+s+') translate(-800px,-450px)'}
 addEventListener('resize',adatta);adatta();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){musica.pause();voce.pause()}else if(iniziato&&!$('premio'))musica.play().catch(()=>{})});
-for(const n of Object.values(COSE).concat(P.flatMap(p=>p[1].flatMap(g=>['calmo','paura','ride','ko'].map(u=>'g-'+g+'-'+u))),'e-parla','l-piedi','l-chino','l-parla')){new Image().src='img/'+n+(n.startsWith('l-')?'.jpg':'.webp')}
+for(const n of Object.values(COSE).concat(P.flatMap(p=>p[1].flatMap(g=>['calmo','paura','ride','ko'].map(u=>'g-'+g+'-'+u))),'e-mezza','e-parla','e-tonda','l-piedi','l-mezza','l-parla','l-tonda','l-chino','s-terra','s-mare','s-saliva','s-pozzanghera','s-yogurt','s-mani','c-yogurt')){new Image().src='img/'+n+(/^[ls]-/.test(n)?'.jpg':'.webp')}
 
 /* ---------- per le prove e per i controlli ---------- */
 window.__sfondo=()=>Object.values(FONDI);
@@ -382,6 +427,7 @@ window.__collisioni={oggetti:()=>{const o=[],vis=el=>el&&el.offsetParent!==null&
  const su=(nome,tipo,el,x)=>{if(vis(el))o.push({nome,tipo,el,...x})};
  if(stato==='goccia'){document.querySelectorAll('.germe').forEach((g,i)=>su('germe '+(i+1),'solido',g,{volto:true}));su('vassoio','solido',$('vassoio'),{intero:true});su('einstein','solido',$('einGioco'),{volto:true,intero:true})}
  if(stato==='scaffale')su('einstein','solido',$('einLab'),{volto:true,intero:true});
+ if(stato==='intro'){su('einstein','solido',$('einStoria'),{volto:true,intero:true});document.querySelectorAll('.stg').forEach((g,i)=>su('germe '+(i+1),'solido',g,{volto:true}))}
  su('fumetto','scritta',$('fumetto'),{intero:true});su('tappe','scritta',$('tappe'),{intero:true});su('audio','scritta',$('audio'),{intero:true});su('stop','scritta',$('stop'),{intero:true});su('avanti','scritta',$('avanti'),{intero:true});
  return o}};
 window.__gioco={titolo,intro,scaffale,chino,goccia,fine,P,fatti,vietate,COSE,
