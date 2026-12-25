@@ -23,7 +23,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 
 #laboratorio{background:#d99a52}
 #laboratorio.su #lab{top:-52px}
-#laboratorio.su{transform-origin:953px 566px}
+#laboratorio.su{transform-origin:1050px 577px}
 #laboratorio{transition:transform 1.1s cubic-bezier(.6,0,.8,.4);transform-origin:953px 618px}
 #laboratorio.zoom{transform:scale(9)}
 #lente{position:absolute;left:1010px;top:200px;width:430px;height:430px;border-radius:50%;border:16px solid #2C2C2C;background:#bfe6e0;display:none;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.35)}
@@ -115,6 +115,16 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 #premio svg.competenza{width:min(620px,86vw);height:auto;max-height:56vh;aspect-ratio:148/96;border:8px solid #FFC300;border-radius:24px;animation:entra .7s cubic-bezier(.2,1.6,.4,1)}
 @keyframes entra{from{transform:scale(.2) rotate(-14deg)}to{transform:none}}
 #premio em{width:120px;height:120px;border-radius:50%;background:#FFC300;border:6px solid #fff;display:flex;align-items:center;justify-content:center;animation:pulsa .7s infinite alternate}
+#vassoio{z-index:6}
+#oggetto{z-index:6;position:absolute;left:1290px;top:300px;width:280px;height:300px;object-fit:contain;display:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+#tinta{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;z-index:2;opacity:0;transition:opacity .5s;-webkit-mask-image:radial-gradient(circle 430px at 800px 450px,#000 98%,transparent);mask-image:radial-gradient(circle 430px at 800px 450px,#000 98%,transparent)}
+.bolla{position:absolute;z-index:3;pointer-events:none}
+.zz{position:absolute;right:-26px;top:-20px;width:90px;height:80px;z-index:5}
+.germe.dorme img{filter:saturate(.45) brightness(1.15) hue-rotate(10deg)}
+.germe.dorme .corpo,.germe.dorme .corpo *{animation-play-state:paused!important}
+.provetta .etichetta{position:absolute;left:12px;bottom:14px;width:140px;height:130px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.mangiona{position:absolute;width:255px;height:255px;z-index:4}
+.mangiona img{width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -146,6 +156,8 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   <img id="campo" alt="">
   <img class="einstein" id="einGioco" src="img/e-muto.webp" alt="">
   <div id="germi"></div>
+  <div id="tinta"></div>
+  <img id="oggetto" alt="">
   <div id="vassoio"></div>
  </section>
 
@@ -164,43 +176,50 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 // <<TESTI
 const SP_SBAGLIATO="Hai sbagliato.";
 const SP_BRAVO="Bravo! Hai fatto bene.";
-const SP_STORIA=["Ciao! Oggi cerchiamo i germi.","Guarda la terra. Vedi dei germi?","Sono così piccoli che non si vedono.","Con la lente, eccoli! Vivono nella terra.","Vivono nell'acqua, anche nel mare.","Vivono anche dentro la nostra bocca.","I germi sono vivi: si muovono.","Il germe blu ne mangia un altro.","Poi un germe diventa due.","E due germi diventano quattro!","Alcuni germi sono buoni perché fanno lo yogurt.","Altri sono cattivi perché ci fanno ammalare.","Con il microscopio li vediamo grandi.","Adesso guardiamo cosa c'è nelle provette."];
-const SP_TUT=["Non tutte le cose vanno bene.","L'aglio ferma il germe verde.","Il sapone ferma il germe azzurro.","Il germe blu mangia i germi.","Tocca a te."];
-const DI={
- prima:"Tocca la provetta della pozzanghera.",
- scegli:"Tocca una provetta.",
- fermi:"Hai fermato tutti i germi!",
- finale:"Hai visto tutte le dieci gocce!"
-};
-const GOCCIA={pozzanghera:"Ecco una goccia di pozzanghera.",palude:"Ecco una goccia di palude.",fogna:"Ecco una goccia di fogna.",mare:"Ecco una goccia di mare.",bottiglia:"Ecco una goccia dalla bottiglia.",fiori:"Ecco una goccia dal vaso.",terra:"Ecco una goccia di terra.",yogurt:"Ecco una goccia di yogurt.",saliva:"Ecco una goccia di saliva.",mani:"Ecco lo sporco delle mani."};
-const MISSIONE={verde:"Porta una cosa sul germe verde.",viola:"Porta una cosa sul germe viola.",azzurro:"Porta una cosa sul germe azzurro.",rosa:"Porta una cosa sul germe rosa.",arancione:"Porta una cosa sul germe arancione."};
-const SERVE={verde:"Prima il germe verde.",viola:"Prima il germe viola.",azzurro:"Prima il germe azzurro.",rosa:"Prima il germe rosa.",arancione:"Prima il germe arancione."};
-const NONVA={aglio:"L'aglio non ferma questo germe.",aceto:"L'aceto non ferma questo germe.",cacciatore:"Il cacciatore non ferma questo germe."};
-const USA={sapone:"Porta qui il sapone.",cacciatore:"Porta qui il germe cacciatore."};
+const SP_STORIA=["Ciao! Oggi cerchiamo i germi.","Guarda la terra. Vedi dei germi?","Sono così piccoli che non si vedono.","Con la lente, eccoli! Vivono nella terra.","Vivono nell'acqua, anche nel mare.","Vivono anche dentro la nostra bocca.","I germi sono vivi: si muovono.","Certi germi ne mangiano altri.","Poi un germe diventa due.","E due germi diventano quattro!","Alcuni germi sono buoni perché fanno lo yogurt.","Altri sono cattivi perché ci fanno ammalare.","Con il microscopio li vediamo grandi.","Oggi impariamo cosa fa ogni cosa ai germi."];
+const SP_TUT=["Guarda cosa fa ogni cosa.","Tocca a te.","Porta una cosa sul vetrino."];
+const DI={prima:"Tocca la provetta delle mani.",scegli:"Tocca una provetta.",finale:"Hai visto tutte le dieci gocce!"};
+const COSE={
+ sapone:{img:'c-sapone',nome:"Questo è il sapone.",fa:"Il sapone fa scivolare via i germi.",serve:"Serve il sapone."},
+ pentola:{img:'c-pentola',nome:"Questa è la pentola che bolle.",fa:"L'acqua che bolle uccide i germi: scotta troppo.",serve:"Serve la pentola che bolle."},
+ frigo:{img:'c-frigo',nome:"Questo è il frigo.",fa:"Il freddo non uccide i germi: li fa dormire.",serve:"Serve il frigo."},
+ ameba:{img:'g-ameba-blu-calmo',nome:"Questa è l'ameba.",fa:"L'ameba mangia i germi: sono la sua pappa.",serve:"Serve l'ameba."}};
+/* le dieci scene di casa: cosa si vede, cosa si vuole, cosa succede con la cosa sbagliata */
+const SCENE={
+ mani:{vede:"Ecco le mani prima della merenda.",vuole:"Togli i germi dalle mani.",giusta:'sapone',fondo:'mani',no:{pentola:"Scotta! Le mani no.",frigo:"Dormono, ma restano lì.",ameba:"L'ameba vive solo nell'acqua."}},
+ ciuccio:{vede:"Il ciuccio è caduto per terra.",vuole:"Uccidi i germi del ciuccio.",giusta:'pentola',fondo:'saliva',no:{sapone:"Scivolano via vivi. Dovevano morire.",frigo:"Dormono soltanto. Poi si svegliano.",ameba:"L'ameba vive solo nell'acqua."}},
+ yogurt:{vede:"Ecco lo yogurt.",vuole:"Germi buoni: tienili vivi al fresco.",giusta:'frigo',fondo:'yogurt',no:{sapone:"Nel cibo il sapone non va.",pentola:"Sono morti. Erano germi buoni.",ameba:"L'ameba vive solo nell'acqua."}},
+ stagno:{vede:"Ecco l'acqua dello stagno.",vuole:"L'ameba ha fame.",giusta:'ameba',fondo:'palude',no:{sapone:"L'ameba resta senza pappa.",pentola:"Scotta troppo anche per l'ameba.",frigo:"Col freddo l'ameba dorme."}},
+ piatto:{vede:"Ecco un piatto sporco.",vuole:"Togli i germi dal piatto.",giusta:'sapone',fondo:'bottiglia',no:{pentola:"Il piatto non va in pentola.",frigo:"Dormono, ma restano lì.",ameba:"L'ameba vive solo nell'acqua."}},
+ ruscello:{vede:"Ecco l'acqua del ruscello.",vuole:"Vuoi berla: uccidi i germi.",giusta:'pentola',fondo:'pozzanghera',no:{sapone:"Scivolano via vivi. Dovevano morire.",frigo:"Dormono soltanto. Poi si svegliano.",ameba:"Ne restano tanti."}},
+ pesce:{vede:"Ecco il pesce per domani.",vuole:"Fai dormire i germi del pesce.",giusta:'frigo',fondo:'mare',no:{sapone:"Nel cibo il sapone non va.",pentola:"Così il pesce cuoce. Dovevano solo dormire.",ameba:"L'ameba vive solo nell'acqua."}},
+ vaso:{vede:"Ecco l'acqua del vaso dei fiori.",vuole:"L'ameba ha fame.",giusta:'ameba',fondo:'fiori',no:{sapone:"L'ameba resta senza pappa.",pentola:"Scotta troppo anche per l'ameba.",frigo:"Col freddo l'ameba dorme."}},
+ tavolo:{vede:"Ecco il tavolo della merenda.",vuole:"Togli i germi dal tavolo.",giusta:'sapone',fondo:'terra',no:{pentola:"Il tavolo non va in pentola.",frigo:"Dormono, ma restano lì.",ameba:"L'ameba vive solo nell'acqua."}},
+ latte:{vede:"Ecco il latte.",vuole:"Fai dormire i germi del latte.",giusta:'frigo',fondo:'bottiglia',no:{sapone:"Nel cibo il sapone non va.",pentola:"Dovevano solo dormire.",ameba:"L'ameba vive solo nell'acqua."}}};
 // TESTI>>
-const BOCCA=/*BOCCA*/{"e-f31ca51a3a.mp3": "022132222322123", "e-4549c1b18b.mp3": "333333332233230323332211", "e-a0d8752722.mp3": "33333213223331323333223310", "e-37633c685d.mp3": "2322220321321000000003232323223210", "e-6078b07875.mp3": "333332312223222332333232311", "e-9ed295949a.mp3": "33333332231231233201111111000333333331332321", "e-76801dc3f9.mp3": "232333333203223233332232100", "e-dc3b61bd88.mp3": "2333333332233233333122232032111", "e-5e0051e9e8.mp3": "03132232333332321001133221332012", "e-87a04f1e8f.mp3": "332323233220333333233312210", "e-e06c21e07e.mp3": "033333332332333223332102", "e-f18147393a.mp3": "222332232232333222232102221000", "e-05dd0b610c.mp3": "1323323232333332232032303233333323212212", "e-1d0125b026.mp3": "0321331332320332323132313333332222100", "e-7ea045d1e5.mp3": "132333313233333233233331", "e-52f68ff59f.mp3": "03223322333232333333333310322011", "e-b6fc4507be.mp3": "3323232332322333223223", "e-dfb07eda79.mp3": "33333321233233223232232322231000", "e-0cae048b3b.mp3": "13212032232132233232232132233100", "e-3db8f1349b.mp3": "333323233313333323323321122", "e-8b67ef833d.mp3": "32313100", "e-58761c9c21.mp3": "03233313331333231233333211111", "e-0a825db72b.mp3": "13133233302311", "e-7555b56455.mp3": "232132322332031322223333223223", "e-eb741b128b.mp3": "3333331132320323133233332022211", "e-64533c2688.mp3": "032032332323132303223322112", "e-ce06639b1a.mp3": "032032332313221322232211", "e-e0e7a0574a.mp3": "0230333232332332233321221100", "e-78f853e82f.mp3": "13203333231332333333212", "e-9f37812865.mp3": "223032233132321303323211", "e-ad94a5ab11.mp3": "1320332333132033222232223211", "e-953e6fa1ce.mp3": "03103222332313222221333", "e-7af922e4eb.mp3": "223132331313223322321111", "e-c3348638c3.mp3": "2320333232132213233320", "e-d0c1b46147.mp3": "232103321232133333233321", "e-bbc7a74b59.mp3": "131232323232322323223211", "e-f6c9bade7c.mp3": "22203213323223212323233332221000", "e-7d99446f19.mp3": "0321223132223213331322232222322321", "e-0407923d8b.mp3": "13122313213133313323323212211", "e-fa71b977e6.mp3": "032033233232132332333323223210", "e-31845af07e.mp3": "32332223233332233210", "e-84eff12f7e.mp3": "1323323223232232100", "e-fbc537ac43.mp3": "032331323323322321", "e-522eef3751.mp3": "3333233232333322211", "e-ee3d2f710e.mp3": "3333331033233323332333333233210", "e-398a9029c0.mp3": "0332333223332232323132322321", "e-0346c8fccb.mp3": "3323313213332232331313232233200", "e-ecc44c3489.mp3": "03221313323223232313232233320122", "e-4612d19a8c.mp3": "0323132132333210", "e-0b3cf5bf40.mp3": "032031332233332332323333322123"}/*FINEB*/;
-const VOCI=/*VOCEG*/{"Hai sbagliato.": "e-f31ca51a3a.mp3", "Bravo! Hai fatto bene.": "e-4549c1b18b.mp3", "Ciao! Oggi cerchiamo i germi.": "e-a0d8752722.mp3", "Guarda la terra. Vedi dei germi?": "e-37633c685d.mp3", "Sono così piccoli che non si vedono.": "e-6078b07875.mp3", "Con la lente, eccoli! Vivono nella terra.": "e-9ed295949a.mp3", "Vivono nell'acqua, anche nel mare.": "e-76801dc3f9.mp3", "Vivono anche dentro la nostra bocca.": "e-dc3b61bd88.mp3", "I germi sono vivi: si muovono.": "e-5e0051e9e8.mp3", "Il germe blu ne mangia un altro.": "e-87a04f1e8f.mp3", "Poi un germe diventa due.": "e-e06c21e07e.mp3", "E due germi diventano quattro!": "e-f18147393a.mp3", "Alcuni germi sono buoni perché fanno lo yogurt.": "e-05dd0b610c.mp3", "Altri sono cattivi perché ci fanno ammalare.": "e-1d0125b026.mp3", "Con il microscopio li vediamo grandi.": "e-7ea045d1e5.mp3", "Adesso guardiamo cosa c'è nelle provette.": "e-52f68ff59f.mp3", "Non tutte le cose vanno bene.": "e-b6fc4507be.mp3", "L'aglio ferma il germe verde.": "e-dfb07eda79.mp3", "Il sapone ferma il germe azzurro.": "e-0cae048b3b.mp3", "Il germe blu mangia i germi.": "e-3db8f1349b.mp3", "Tocca a te.": "e-8b67ef833d.mp3", "Tocca la provetta della pozzanghera.": "e-58761c9c21.mp3", "Tocca una provetta.": "e-0a825db72b.mp3", "Hai fermato tutti i germi!": "e-7555b56455.mp3", "Hai visto tutte le dieci gocce!": "e-eb741b128b.mp3", "Ecco una goccia di pozzanghera.": "e-64533c2688.mp3", "Ecco una goccia di palude.": "e-ce06639b1a.mp3", "Ecco una goccia di fogna.": "e-e0e7a0574a.mp3", "Ecco una goccia di mare.": "e-78f853e82f.mp3", "Ecco una goccia dalla bottiglia.": "e-9f37812865.mp3", "Ecco una goccia dal vaso.": "e-ad94a5ab11.mp3", "Ecco una goccia di terra.": "e-953e6fa1ce.mp3", "Ecco una goccia di yogurt.": "e-7af922e4eb.mp3", "Ecco una goccia di saliva.": "e-c3348638c3.mp3", "Ecco lo sporco delle mani.": "e-d0c1b46147.mp3", "Porta una cosa sul germe verde.": "e-bbc7a74b59.mp3", "Porta una cosa sul germe viola.": "e-f6c9bade7c.mp3", "Porta una cosa sul germe azzurro.": "e-7d99446f19.mp3", "Porta una cosa sul germe rosa.": "e-0407923d8b.mp3", "Porta una cosa sul germe arancione.": "e-fa71b977e6.mp3", "Prima il germe verde.": "e-31845af07e.mp3", "Prima il germe viola.": "e-84eff12f7e.mp3", "Prima il germe azzurro.": "e-fbc537ac43.mp3", "Prima il germe rosa.": "e-522eef3751.mp3", "Prima il germe arancione.": "e-ee3d2f710e.mp3", "L'aglio non ferma questo germe.": "e-398a9029c0.mp3", "L'aceto non ferma questo germe.": "e-0346c8fccb.mp3", "Il cacciatore non ferma questo germe.": "e-ecc44c3489.mp3", "Porta qui il sapone.": "e-4612d19a8c.mp3", "Porta qui il germe cacciatore.": "e-0b3cf5bf40.mp3"}/*FINE*/;
+/* cosa fa ogni cosa, uguale per tutti i germi (skill germi-veri) */
+const GERMI_VERI=/*GERMI-VERI*/{"sapone":"scivola","pentola":"muore","frigo":"dorme","ameba":"mangia","germi_ameba":["bacillo-verde","cocco-rosa","bacillo-viola","bacillo-azzurro","bacillo-rosa","cocco-viola"]}/*FINE-GERMI*/;
+const BOCCA=/*BOCCA*/{"e-f31ca51a3a.mp3": "022132222322123", "e-4549c1b18b.mp3": "333333332233230323332211", "e-a0d8752722.mp3": "33333213223331323333223310", "e-37633c685d.mp3": "2322220321321000000003232323223210", "e-6078b07875.mp3": "333332312223222332333232311", "e-9ed295949a.mp3": "33333332231231233201111111000333333331332321", "e-76801dc3f9.mp3": "232333333203223233332232100", "e-dc3b61bd88.mp3": "2333333332233233333122232032111", "e-5e0051e9e8.mp3": "03132232333332321001133221332012", "e-679b30df7b.mp3": "1321323223323222333231320001", "e-e06c21e07e.mp3": "033333332332333223332102", "e-f18147393a.mp3": "222332232232333222232102221000", "e-05dd0b610c.mp3": "1323323232333332232032303233333323212212", "e-1d0125b026.mp3": "0321331332320332323132313333332222100", "e-7ea045d1e5.mp3": "132333313233333233233331", "e-cacfea9a6e.mp3": "332233222322330323132232333231232322233200", "e-d8c99e251a.mp3": "03321333313233323221221", "e-8b67ef833d.mp3": "03131232100", "e-f6188cfd97.mp3": "132233232323231333211", "e-f7f3564d04.mp3": "032333323323333333331211", "e-0a825db72b.mp3": "13133233302311", "e-eb741b128b.mp3": "3333331132320323133233332022211", "e-12379d9636.mp3": "131232131323321000", "e-9d4db95655.mp3": "3312033333223133332323323323332", "e-cf1c2e9c48.mp3": "13223213233233111", "e-6d123da12b.mp3": "331233333223323223333332000", "e-d26e8f606e.mp3": "3320313133333213123321322332000012320313202210", "e-4f1b9349e1.mp3": "1332332331331323333310", "e-2fcec057b9.mp3": "33132233333211", "e-211d986421.mp3": "322221323332323223213200032323232222", "e-d8eb38b872.mp3": "133331332321110", "e-fb9877a1ca.mp3": "03123333333212", "e-b5f1b76e88.mp3": "332332321333333232313320013323322322210221", "e-d2893f8710.mp3": "13333333332110", "e-d18830693a.mp3": "032133333333233323333333323", "e-9d341a8045.mp3": "0322333332323223223201", "e-ce2012cba7.mp3": "33331132213333332233100", "e-59effeae2f.mp3": "2322332310132212232310", "e-8370df0112.mp3": "332333232313223332202222", "e-0091dee2f9.mp3": "323323232332312332310", "e-658cc2f9d1.mp3": "33133323232332331313212321", "e-bd2cd55b64.mp3": "33333333333313232000000000000033232333232210", "e-293a1264f0.mp3": "3332332222321211000000323313133233310", "e-6b95f992d1.mp3": "320332232313321311220", "e-4344318eef.mp3": "33233233223320023232323333232132223211", "e-c825517aaf.mp3": "233233232323333332210", "e-ec7938cd2d.mp3": "01333332022111323323333223223100", "e-e28e22b578.mp3": "131003221232332123233323110", "e-5c1b845e40.mp3": "333332321331232332101", "e-428b348830.mp3": "23333333132221303103111", "e-435628796b.mp3": "2331222220322233222233332211", "e-53d6d0e95a.mp3": "222132132132331322213311", "e-7abfad03ed.mp3": "1320323232021132102211", "e-0f0e94d6bb.mp3": "03223232333223210311", "e-663056ec40.mp3": "0333313333323331332111", "e-7b0af66a85.mp3": "131323223222223233332211", "e-9805113844.mp3": "332322322132223232323222321", "e-a3a5460ba2.mp3": "2333233333323112", "e-94d106f753.mp3": "320331322313133333311000", "e-d96d7489fb.mp3": "132232233332332333223323211", "e-50938f96b7.mp3": "232332222313222211000000132323323323233322100", "e-b6fbf927a2.mp3": "3321333202323232223223322221", "e-c8e69d6290.mp3": "321032203213323323223322", "e-bbce19be06.mp3": "032323323231322332100", "e-b44ae2ab2a.mp3": "03223233332231323222100", "e-7179327175.mp3": "132233321032111000000", "e-37f3884975.mp3": "23223323333320333333333333332003211", "e-83e58c948c.mp3": "232233233232332211"}/*FINEB*/;
+const VOCI=/*VOCEG*/{"Hai sbagliato.": "e-f31ca51a3a.mp3", "Bravo! Hai fatto bene.": "e-4549c1b18b.mp3", "Ciao! Oggi cerchiamo i germi.": "e-a0d8752722.mp3", "Guarda la terra. Vedi dei germi?": "e-37633c685d.mp3", "Sono così piccoli che non si vedono.": "e-6078b07875.mp3", "Con la lente, eccoli! Vivono nella terra.": "e-9ed295949a.mp3", "Vivono nell'acqua, anche nel mare.": "e-76801dc3f9.mp3", "Vivono anche dentro la nostra bocca.": "e-dc3b61bd88.mp3", "I germi sono vivi: si muovono.": "e-5e0051e9e8.mp3", "Certi germi ne mangiano altri.": "e-679b30df7b.mp3", "Poi un germe diventa due.": "e-e06c21e07e.mp3", "E due germi diventano quattro!": "e-f18147393a.mp3", "Alcuni germi sono buoni perché fanno lo yogurt.": "e-05dd0b610c.mp3", "Altri sono cattivi perché ci fanno ammalare.": "e-1d0125b026.mp3", "Con il microscopio li vediamo grandi.": "e-7ea045d1e5.mp3", "Oggi impariamo cosa fa ogni cosa ai germi.": "e-cacfea9a6e.mp3", "Guarda cosa fa ogni cosa.": "e-d8c99e251a.mp3", "Tocca a te.": "e-8b67ef833d.mp3", "Porta una cosa sul vetrino.": "e-f6188cfd97.mp3", "Tocca la provetta delle mani.": "e-f7f3564d04.mp3", "Tocca una provetta.": "e-0a825db72b.mp3", "Hai visto tutte le dieci gocce!": "e-eb741b128b.mp3", "Questo è il sapone.": "e-12379d9636.mp3", "Il sapone fa scivolare via i germi.": "e-9d4db95655.mp3", "Serve il sapone.": "e-cf1c2e9c48.mp3", "Questa è la pentola che bolle.": "e-6d123da12b.mp3", "L'acqua che bolle uccide i germi: scotta troppo.": "e-d26e8f606e.mp3", "Serve la pentola che bolle.": "e-4f1b9349e1.mp3", "Questo è il frigo.": "e-2fcec057b9.mp3", "Il freddo non uccide i germi: li fa dormire.": "e-211d986421.mp3", "Serve il frigo.": "e-d8eb38b872.mp3", "Questa è l'ameba.": "e-fb9877a1ca.mp3", "L'ameba mangia i germi: sono la sua pappa.": "e-b5f1b76e88.mp3", "Serve l'ameba.": "e-d2893f8710.mp3", "Ecco le mani prima della merenda.": "e-d18830693a.mp3", "Togli i germi dalle mani.": "e-9d341a8045.mp3", "Scotta! Le mani no.": "e-ce2012cba7.mp3", "Dormono, ma restano lì.": "e-59effeae2f.mp3", "L'ameba vive solo nell'acqua.": "e-8370df0112.mp3", "Il ciuccio è caduto per terra.": "e-0091dee2f9.mp3", "Uccidi i germi del ciuccio.": "e-658cc2f9d1.mp3", "Scivolano via vivi. Dovevano morire.": "e-bd2cd55b64.mp3", "Dormono soltanto. Poi si svegliano.": "e-293a1264f0.mp3", "Ecco lo yogurt.": "e-6b95f992d1.mp3", "Germi buoni: tienili vivi al fresco.": "e-4344318eef.mp3", "Nel cibo il sapone non va.": "e-c825517aaf.mp3", "Sono morti. Erano germi buoni.": "e-ec7938cd2d.mp3", "Ecco l'acqua dello stagno.": "e-e28e22b578.mp3", "L'ameba ha fame.": "e-5c1b845e40.mp3", "L'ameba resta senza pappa.": "e-428b348830.mp3", "Scotta troppo anche per l'ameba.": "e-435628796b.mp3", "Col freddo l'ameba dorme.": "e-53d6d0e95a.mp3", "Ecco un piatto sporco.": "e-7abfad03ed.mp3", "Togli i germi dal piatto.": "e-0f0e94d6bb.mp3", "Il piatto non va in pentola.": "e-663056ec40.mp3", "Ecco l'acqua del ruscello.": "e-7b0af66a85.mp3", "Vuoi berla: uccidi i germi.": "e-9805113844.mp3", "Ne restano tanti.": "e-a3a5460ba2.mp3", "Ecco il pesce per domani.": "e-94d106f753.mp3", "Fai dormire i germi del pesce.": "e-d96d7489fb.mp3", "Così il pesce cuoce. Dovevano solo dormire.": "e-50938f96b7.mp3", "Ecco l'acqua del vaso dei fiori.": "e-b6fbf927a2.mp3", "Ecco il tavolo della merenda.": "e-c8e69d6290.mp3", "Togli i germi dal tavolo.": "e-bbce19be06.mp3", "Il tavolo non va in pentola.": "e-b44ae2ab2a.mp3", "Ecco il latte.": "e-7179327175.mp3", "Fai dormire i germi del latte.": "e-37f3884975.mp3", "Dovevano solo dormire.": "e-83e58c948c.mp3"}/*FINE*/;
 
 const $=id=>document.getElementById(id), aspetta=ms=>new Promise(r=>setTimeout(r,ms));
-/* ---------- le dieci provette: germi veri per quel posto ---------- */
+/* le dieci provette: i germi veri di quel posto */
 const P=[
- ['pozzanghera',['bacillo-verde','paramecio-azzurro','euglena-arancione']],
- ['palude',['ameba-viola','volvox-verde','spirillo-azzurro']],
- ['fogna',['bacillo-viola','spirillo-rosa','vorticella-verde']],
- ['mare',['vibrione-verde','diatomea-arancione','dinoflagellato-azzurro']],
- ['bottiglia',['strepto-rosa','neisseria-azzurro','lattobacillo-verde']],
- ['fiori',['paramecio-rosa','bacillo-azzurro','euglena-verde']],
- ['terra',['bacillo-rosa','ameba-arancione','muffa-verde']],
+ ['mani',['stafilo-viola','micrococco-verde','bacillo-azzurro']],
+ ['ciuccio',['strepto-rosa','strepto-arancione','neisseria-azzurro']],
  ['yogurt',['lattobacillo-rosa','strepto-viola','bifido-arancione']],
- ['saliva',['strepto-arancione','lattobacillo-azzurro','spirillo-verde']],
- ['mani',['stafilo-viola','micrococco-verde','bacillo-azzurro']]];
+ ['stagno',['bacillo-verde','cocco-rosa','bacillo-viola']],
+ ['piatto',['bacillo-rosa','cocco-verde','stafilo-viola']],
+ ['ruscello',['bacillo-verde','spirillo-azzurro','vibrione-verde']],
+ ['pesce',['vibrione-verde','bacillo-azzurro','cocco-arancione']],
+ ['vaso',['bacillo-azzurro','bacillo-rosa','cocco-viola']],
+ ['tavolo',['stafilo-viola','bacillo-viola','cocco-verde']],
+ ['latte',['bacillo-azzurro','strepto-arancione','micrococco-verde']]];
 const TINTE={verde:'#6fd01c',viola:'#9a55e0',azzurro:'#22c4e8',rosa:'#ee4fa4',arancione:'#ff8a1c'};
-const COSE={aglio:'c-aglio',aceto:'c-aceto',sapone:'c-sapone',cacciatore:'g-ameba-blu-calmo'};
-/* batteri: vanno tutte e quattro; yogurt: aglio e aceto no; ameba e paramecio: aglio e cacciatore no */
-const vietate=(germe,posto)=>posto==='yogurt'?['aglio','aceto']:/ameba|paramecio/.test(germe)?['aglio','cacciatore']:[];
+const figura=k=>'img/c-'+k+'.webp';
 
-let epoca=0, stato='titolo', muto=false, errori=0, posto='', coda=[], occupato=true, scelta='', iniziato=false;
-const fatti=new Set((()=>{try{return JSON.parse(localStorage.getItem('microscopio-fatti'))||[]}catch(e){return[]}})());
+let epoca=0, stato='titolo', muto=false, errori=0, posto='', occupato=true, scelta='', iniziato=false;
+const fatti=new Set((()=>{try{return JSON.parse(localStorage.getItem('microscopio-fatti'))||[]}catch(e){return[]}})().filter(k=>P.some(p=>p[0]===k)));
 /* gioco già finito: il menu dice FATTO e si riparte dalla prima provetta */
 if(fatti.size>=P.length){fatti.clear();localStorage.removeItem('microscopio-fatti')}
 
@@ -236,7 +255,7 @@ $('audio').onclick=()=>{muto=!muto;voce.muted=muto;musica.muted=muto;Object.valu
 /* ---------- schermate ---------- */
 function suonaMusica(){iniziato=true;if(!muto)musica.play().catch(()=>{})}
 function mostra(...ids){$('fumetto').classList.toggle('sotto',ids.includes('laboratorio')||ids.includes('storia'));$('fumetto').classList.toggle('storia',ids.includes('storia'));$('laboratorio').classList.toggle('su',!ids.includes('titolo'));for(const n of ['laboratorio','titolo','scaffale','goccia','storia'])$(n).classList.toggle('on',ids.includes(n))}
-function pulisci(){epoca++;zitta();coda=[];scelta='';occupato=true;$('freccia').style.display='none';$('volo').style.display='none';$('lente').style.display='none';$('lente').style.left='';$('buffo').style.display='none';$('avanti').style.display='none';$('stop').style.display='none';$('buffo').getAnimations().forEach(x=>x.cancel());
+function pulisci(){epoca++;zitta();document.querySelectorAll('.bolla,.mangiona,.boccone').forEach(x=>x.remove());$('tinta').style.opacity=0;$('oggetto').style.display='none';scelta='';occupato=true;$('freccia').style.display='none';$('volo').style.display='none';$('lente').style.display='none';$('lente').style.left='';$('buffo').style.display='none';$('avanti').style.display='none';$('stop').style.display='none';$('buffo').getAnimations().forEach(x=>x.cancel());
  $('lab').classList.remove('viva');$('lab').style.top='';$('avanti').style.top='';$('laboratorio').style.transition='none';$('laboratorio').classList.remove('zoom');$('germi').textContent='';$('stGermi').textContent='';$('vassoio').textContent='';$('vassoio').style.display='';return epoca}
 function aggiornaTappe(){const t=$('tappe');t.style.display='flex';t.innerHTML=P.map((x,i)=>'<i class="'+(i<fatti.size?'fatta':i===fatti.size&&stato==='goccia'?'ora':'')+'"></i>').join('')+'<b>'+fatti.size+' / '+P.length+'</b>'}
 function freccia(x,y){const f=$('freccia');f.style.display='block';f.style.left=(x-55)+'px';f.style.top=(y-140)+'px'}
@@ -293,7 +312,7 @@ function scaffale(){suonaMusica();const e=pulisci();stato='scaffale';mostra('sca
  const prima=!fatti.size;
  P.forEach(([k],i)=>{const b=document.createElement('button');b.className='provetta'+(fatti.has(k)?' fatta':'')+(prima&&!i?' ora':'')+(!prima&&!fatti.has(k)?' invita':'');b.style.animationDelay=(i*.25)+'s';b.setAttribute('aria-label',k);
   b.style.left=(278+RIQ[i][0]-88)+'px';b.style.top=(i<5?50:462)+'px';
-  b.innerHTML='<svg class="spunta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2eae4f" stroke="#fff" stroke-width="2"/><path d="M6.5 12.5l4 4 7-8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  b.innerHTML='<img class="etichetta" src="'+figura(k)+'" alt=""><svg class="spunta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2eae4f" stroke="#fff" stroke-width="2"/><path d="M6.5 12.5l4 4 7-8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   b.onclick=()=>{if(fatti.has(k)||(prima&&i))return;fx('goccia');chino(k)};
   $('rack').appendChild(b)});
  aggiornaTappe();di(prima?DI.prima:DI.scegli);
@@ -303,7 +322,7 @@ function scaffale(){suonaMusica();const e=pulisci();stato='scaffale';mostra('sca
 async function chino(k){const e=pulisci();stato='chino';posto=k;mostra('laboratorio');$('stop').style.display='flex';$('tappe').style.display='none';
  $('lab').src='img/l-piedi.jpg';await aspetta(450);if(e!==epoca)return;
  $('lab').src='img/l-chino.jpg';fx('boing');
- const parlato=di(GOCCIA[k]);await aspetta(800);if(e!==epoca)return;
+ const parlato=!fatti.size&&k===P[0][0]?0:di(SCENE[k].vede);/*la prima volta: dopo, con le mani in vista*/await aspetta(800);if(e!==epoca)return;
  $('laboratorio').style.transition='';$('laboratorio').classList.add('zoom');
  await aspetta(1100);await parlato;if(e!==epoca)return;
  goccia(k);$('goccia').animate([{opacity:0},{opacity:1}],{duration:400,easing:'ease-out'});
@@ -312,21 +331,6 @@ async function chino(k){const e=pulisci();stato='chino';posto=k;mostra('laborato
 /* protisti e muffe sono molto più grandi dei batteri */
 const GRANDI=/^(ameba|paramecio|euglena|volvox|vorticella|dinoflagellato|muffa|diatomea)/;
 const VORTICE='<svg class="vortice" viewBox="0 0 100 40"><g fill="none" stroke="#e8fbff" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M8 20A42 15 0 0 1 50 5M92 20A42 15 0 0 1 50 35"/><path d="M26 20A24 8 0 0 1 50 12M74 20A24 8 0 0 1 50 28"/></g></svg>';
-function goccia(k){suonaMusica();const e=pulisci();stato='goccia';posto=k;mostra('goccia');$('stop').style.display='flex';
- $('campo').src=FONDI[k];
- const germi=P.find(x=>x[0]===k)[1];
- germi.forEach((g,i)=>{const d=document.createElement('button');d.className='germe';d.dataset.g=g;d.setAttribute('aria-label',g.replace('-',' '));
-  const lato=GRANDI.test(g)?255:218;d.lato=lato;
-  d.style.cssText='width:'+lato+'px;height:'+lato+'px;left:'+([510,800,1090][i]-lato/2)+'px;top:'+([395,515,390][i]-lato/2)+'px';
-  d.innerHTML='<div class="corpo" style="animation-delay:-'+(i*.7)+'s"><img alt="">'+(g==='volvox-verde'?'<img class="giro" src="img/g-volvox-verde-giro.webp" alt="">':'')+(g.startsWith('vorticella')?VORTICE:'')+'</div>';faccia(d,'calmo');
-  const c=document.createElement('div');c.className='croce';
-  c.innerHTML='<svg viewBox="0 0 40 40" width="110" height="110"><path d="M7 7L33 33M33 7L7 33" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M7 7L33 33M33 7L7 33" stroke="#D6402F" stroke-width="7" stroke-linecap="round"/></svg>';
-  d.appendChild(c);d.onclick=()=>{if(scelta&&!occupato)usa(scelta,d)};$('germi').appendChild(d)});
- for(const n of Object.keys(COSE)){const b=document.createElement('button');b.className='cosa';b.dataset.c=n;b.setAttribute('aria-label',n);
-  b.innerHTML='<img src="img/'+COSE[n]+'.webp" alt="">';b.addEventListener('pointerdown',ev=>prendi(ev,b));$('vassoio').appendChild(b)}
- coda=[...germi];aggiornaTappe();
- if(!fatti.size&&k==='pozzanghera')tutorial(e);else missione();
-}
 /* nuoto: velocità (punti al secondo), ogni quanto cambia strada (s), quanto ondeggia (gradi) e quante volte al secondo */
 const NUOTO={bacillo:[75,1.6,4,.8],vibrione:[190,.9,6,3],spirillo:[60,2.6,10,2.4],paramecio:[105,3,8,.7],euglena:[55,3,7,1.3],dinoflagellato:[45,2,16,.8],
  volvox:[18,4,6,.3],ameba:[9,4,0,0],diatomea:[5,6,0,0],vorticella:[0,0,0,0],muffa:[0,0,0,0]};
@@ -364,37 +368,71 @@ const colore=g=>g.split('-')[1];
 const germe=g=>document.querySelector('.germe[data-g="'+g+'"]');
 const cosa=n=>document.querySelector('.cosa[data-c="'+n+'"]');
 
-function missione(){const g=coda[0];occupato=false;return di(MISSIONE[colore(g)],colore(g))}
-
-/* le prime due le fa il gioco (una volta sola, alla prima goccia), la terza il bambino */
-async function tutorial(e){occupato=true;
- await di(SP_TUT[0]);if(e!==epoca)return;
- for(const [n,frase] of [['aglio',SP_TUT[1]],['sapone',SP_TUT[2]]]){
-  const d=germe(coda[0]);cosa(n).classList.add('ora');d.classList.add('qui');
-  const parlato=di(frase,colore(coda[0]));await aspetta(900);if(e!==epoca)return;
-  await trascina(n,d);if(e!==epoca)return;
-  cosa(n).classList.remove('ora');d.classList.remove('qui');await ferma(d,e);await parlato;if(e!==epoca)return;
-  coda.shift();
- }
- const pasto=mangia(e);
- cosa('cacciatore').classList.add('ora');await di(SP_TUT[3]);if(e!==epoca)return;cosa('cacciatore').classList.remove('ora');
- await pasto;if(e!==epoca)return;$('volo').style.display='none';
- await di(SP_TUT[4]);if(e!==epoca)return;missione();
- /* al primo turno si vede cosa si può prendere e dove portarlo */
- document.querySelectorAll('.cosa').forEach(c=>c.classList.add('ora'));germe(coda[0]).classList.add('qui');
+/* i germi della goccia */
+function semina(lista){$('germi').textContent='';document.querySelectorAll('.bolla,.mangiona').forEach(x=>x.remove());$('tinta').style.opacity=0;
+ lista.forEach((g,i)=>{const d=document.createElement('button');d.className='germe';d.dataset.g=g;d.setAttribute('aria-label',g.replace('-',' '));
+  const lato=GRANDI.test(g)?255:218;d.lato=lato;
+  d.style.cssText='width:'+lato+'px;height:'+lato+'px;left:'+([510,800,1090][i]-lato/2)+'px;top:'+([395,515,390][i]-lato/2)+'px';
+  d.innerHTML='<div class="corpo" style="animation-delay:-'+(i*.7)+'s"><img alt=""></div>';faccia(d,'calmo');$('germi').appendChild(d)})}
+function fondo(n){$('campo').src=FONDI[n]}
+function goccia(k){suonaMusica();const e=pulisci();stato='goccia';posto=k;mostra('goccia');$('stop').style.display='flex';
+ fondo(SCENE[k].fondo);semina(P.find(x=>x[0]===k)[1]);
+ $('oggetto').src=figura(k);$('oggetto').style.display='block';
+ for(const n of Object.keys(COSE)){const b=document.createElement('button');b.className='cosa';b.dataset.c=n;b.setAttribute('aria-label',n);
+  b.innerHTML='<img src="img/'+COSE[n].img+'.webp" alt="">';b.addEventListener('pointerdown',ev=>prendi(ev,b));let sosta;b.addEventListener('pointerenter',()=>{sosta=setTimeout(()=>{if(!occupato&&!scelta)nomina(n)},350)});b.addEventListener('pointerleave',()=>clearTimeout(sosta));/*si nomina solo dove il mouse si ferma*/$('vassoio').appendChild(b)}
+ aggiornaTappe();
+ if(!fatti.size&&k===P[0][0])tutorial(e);else missione();
 }
-/* il germe blu va davvero a mangiare il germe già fermato */
-async function mangia(e){const preda=document.querySelector('.germe.ko');
- await trascina('cacciatore',preda,-155);if(e!==epoca)return;
- /* la testa del germe blu, ingrandito, non finisce sotto il fumetto */
- const v=$('volo'),giu=Math.max(0,480-75-parseFloat(v.style.top));if(giu){v.style.top=(parseFloat(v.style.top)+giu)+'px';v.animate([{translate:'0 '+(-giu)+'px'},{translate:'0 0'}],{duration:300})}
- const blu=$('volo').firstChild;await blu.animate([{scale:1},{scale:2}],{duration:300,fill:'forwards'}).finished;if(e!==epoca)return;
- await pappa(blu,preda,e,2);if(e!==epoca)return;
- preda.remove();await aspetta(300)}
+/* ogni cosa ha un nome, detto al passaggio, alla presa e alla posa (mai due volte di fila) */
+let ultimo={n:'',t:0};
+function nomina(n){if(ultimo.n===n&&Date.now()-ultimo.t<3500)return filaVoce;ultimo={n,t:Date.now()};return di(COSE[n].nome)}
+function missione(){occupato=false;return di(SCENE[posto].vuole)}
 
+/* ---------- cosa fa ogni cosa: sempre la stessa azione, a tutti ---------- */
+const germiOra=()=>[...document.querySelectorAll('#germi .germe')];
+function tinta(c){$('tinta').style.background=c;$('tinta').style.opacity=1}
+function bolle(x,y,n,su){for(let i=0;i<n;i++){const b=document.createElement('img');b.src='img/c-bolla.webp';b.className='bolla';const l=30+(i%4)*18;
+ b.style.cssText='width:'+l+'px;left:'+(x-l/2+((i*53)%160-80))+'px;top:'+(y+((i*37)%120-40))+'px';$('goccia').appendChild(b);
+ b.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1)',opacity:1,offset:.3},{transform:'translateY('+(su?-260:-40)+'px) scale(1.15)',opacity:0}],{duration:1100+(i%3)*300,delay:i*60,fill:'both'}).finished.then(()=>b.remove(),()=>{})}}
+const EFFETTI={
+ /* il sapone stacca, l'acqua porta via: i germi restano vivi */
+ async sapone(e){tinta('rgba(150,220,255,.3)');fx('splash');
+  for(const d of germiOra()){d.classList.add('fermo');faccia(d,'calmo');const c=centro(d);bolle(c[0],c[1],7)}
+  await aspetta(900);if(e!==epoca)return;tinta('rgba(70,170,240,.5)');fx('splash');
+  await Promise.all(germiOra().map((d,i)=>d.animate([{transform:'none',opacity:1},{opacity:1,offset:.45},{transform:'translate('+(i-1)*60+'px,520px) rotate('+(160+i*60)+'deg)',opacity:0}],{duration:1500+i*150,easing:'ease-in',fill:'forwards'}).finished));},
+ /* l'acqua che bolle li uccide */
+ async pentola(e){tinta('rgba(255,120,40,.32)');fx('splash');bolle(800,620,22,true);
+  for(const d of germiOra()){d.classList.add('fermo');faccia(d,'paura')}fx('paura');await aspetta(800);if(e!==epoca)return;
+  for(const d of germiOra()){faccia(d,'ko');d.style.setProperty('--salto',60);d.classList.add('ko');const c=centro(d);botto(c[0],c[1],TINTE[colore(d.dataset.g)]);fx('ko');await aspetta(230);if(e!==epoca)return}
+  await aspetta(900)},
+ /* il freddo li fa dormire */
+ async frigo(e){tinta('rgba(120,190,255,.45)');fx('goccia');
+  for(const d of germiOra()){d.classList.add('fermo');await aspetta(300);if(e!==epoca)return;faccia(d,'calmo');d.classList.add('dorme');
+   const z=document.createElement('div');z.className='zz';z.innerHTML='<svg viewBox="0 0 90 80" width="90" height="80"><g fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 52H28L8 74H28"/><path d="M36 28H60L36 54H60"/><path d="M58 6H84L58 32H84"/></g></svg>';d.appendChild(z);
+   z.animate([{translate:'0 8px',opacity:.5},{translate:'0 -10px',opacity:1}],{duration:900,iterations:Infinity,direction:'alternate'});fx('boing')}
+  await aspetta(900)},
+ /* l'ameba li mangia uno alla volta; quanti: 1 nell'acqua da bere, dove non bastano */
+ async ameba(e,quanti=9){const a=document.createElement('div');a.className='mangiona';a.style.left='452px';a.style.top='520px';a.innerHTML='<img src="img/g-ameba-blu-calmo.webp" alt="">';$('goccia').appendChild(a);
+  const blu=a.firstChild;let x=0,y=0;fx('boing');
+  for(const d of germiOra().slice(0,quanti)){d.classList.add('fermo');faccia(d,'paura');const da=centro(a),z=centro(d),nx=x+z[0]-da[0]-112,ny=y+z[1]-da[1]+10;
+   await a.animate([{translate:x+'px '+y+'px'},{translate:nx+'px '+ny+'px'}],{duration:700,easing:'ease-in-out',fill:'forwards'}).finished;x=nx;y=ny;if(e!==epoca)return;
+   await pappa(blu,d,e);if(e!==epoca)return;d.remove()}
+  await aspetta(300)}};
+
+/* la prima volta le quattro cose, una alla volta: nome, si vede cosa fa, perché */
+async function tutorial(e){occupato=true;$('oggetto').style.display='none';
+ const demo=['bacillo-verde','cocco-rosa','bacillo-viola'];semina(demo);
+ await di(SP_TUT[0]);if(e!==epoca)return;
+ for(const n of Object.keys(COSE)){if(n==='ameba')fondo('palude');semina(demo);$('germi').animate([{opacity:0},{opacity:1}],{duration:500});const b=cosa(n);b.classList.add('ora');
+  await nomina(n);if(e!==epoca)return;
+  await trascina(n,$('campo'));if(e!==epoca)return;$('volo').style.display='none';b.classList.remove('ora');
+  const frase=di(COSE[n].fa);await EFFETTI[n](e);if(e!==epoca)return;await frase;await aspetta(600);if(e!==epoca)return}
+ fondo(SCENE[posto].fondo);semina(P.find(x=>x[0]===posto)[1]);$('oggetto').style.display='block';$('germi').animate([{opacity:0},{opacity:1}],{duration:500});await di(SCENE[posto].vede);if(e!==epoca)return;
+ await di(SP_TUT[1]);if(e!==epoca)return;await di(SP_TUT[2]);if(e!==epoca)return;missione();
+}
 /* il germe blu mangia davvero (Valerio 25/12): spalanca la bocca, l'altro germe ci entra e si vede dentro, la bocca si chiude, tre morsi.
    Il germe risucchiato e' una copia sopra tutto: restando nel suo posto passava dietro al germe blu. */
-async function pappa(blu,preda,e,k=1){const grande=(x,y)=>(k*x)+' '+(k*(y===undefined?x:y));const faccia_=u=>blu.src='img/g-ameba-blu-'+u+'.webp';
+async function pappa(blu,preda,e,k=1){const morsi=1;const grande=(x,y)=>(k*x)+' '+(k*(y===undefined?x:y));const faccia_=u=>blu.src='img/g-ameba-blu-'+u+'.webp';
  blu.style.animationPlayState='paused';
  faccia_('gnam');await blu.animate([{scale:grande(1)},{scale:grande(1.2)}],{duration:400,easing:'ease-out',fill:'forwards'}).finished;if(e!==epoca)return;
  const img=preda.querySelector('img'),lato=img.offsetWidth,a=centro(img),c=centro(blu),W=blu.offsetWidth*k*1.2;
@@ -408,10 +446,10 @@ async function pappa(blu,preda,e,k=1){const grande=(x,y)=>(k*x)+' '+(k*(y===unde
   await boccone.animate([{transform:qui(-360)},{transform:qui(-378)},{transform:qui(-342)},{transform:qui(-378)},{transform:qui(-360)}],{duration:900,fill:'forwards'}).finished;if(e!==epoca)return;
   await boccone.animate([{transform:qui(-360)},{transform:qui(-360,.55,W*.05)}],{duration:250,easing:'ease-in',fill:'forwards'}).finished;if(e!==epoca)return;
  }finally{boccone.remove()}
- for(let i=0;i<3;i++){
+ for(let i=0;i<morsi;i++){
   faccia_('mastica');fx(i?'tocco':'splash');
   await blu.animate([{scale:grande(1.2)},{scale:grande(1.38,1)},{scale:grande(1.3,1.1)}],{duration:380,easing:'ease-out',fill:'forwards'}).finished;if(e!==epoca)return;
-  if(i<2){faccia_('calmo');await blu.animate([{scale:grande(1.3,1.1)},{scale:grande(1.08,1.3)},{scale:grande(1.2)}],{duration:300,fill:'forwards'}).finished;if(e!==epoca)return}
+  if(i<morsi-1){faccia_('calmo');await blu.animate([{scale:grande(1.3,1.1)},{scale:grande(1.08,1.3)},{scale:grande(1.2)}],{duration:300,fill:'forwards'}).finished;if(e!==epoca)return}
  }
  await aspetta(350);if(e!==epoca)return;
  faccia_('calmo');fx('boing');await blu.animate([{scale:grande(1.2),translate:'0 0'},{scale:grande(1.15,1.28),translate:'0 -40px',offset:.45},{scale:grande(1.2),translate:'0 0'}],{duration:500,easing:'ease-out',fill:'forwards'}).finished;
@@ -420,56 +458,52 @@ async function pappa(blu,preda,e,k=1){const grande=(x,y)=>(k*x)+' '+(k*(y===unde
 /* la cosa vola dal vassoio al germe */
 function centro(el){const r=el.getBoundingClientRect(),p=$('palco').getBoundingClientRect(),s=p.width/1600;return [(r.left+r.width/2-p.left)/s,(r.top+r.height/2-p.top)/s]}
 function metti(x,y){const v=$('volo');v.style.left=(x-75)+'px';v.style.top=(y-75)+'px'}
-function prepara(n){const v=$('volo');v.innerHTML='<img src="img/'+COSE[n]+'.webp" alt="">';v.style.display='flex'}
+function prepara(n){const v=$('volo');v.innerHTML='<img src="img/'+COSE[n].img+'.webp" alt="">';v.style.display='flex'}
 /*MANO*/
 /* rif: .claude/skills/mani-giochi/references/galleria/indica-guanto-bianco.png */
 const MANO='<svg id="mano" viewBox="0 0 600 600" width="200" height="200" style="position:absolute;left:72px;top:-30px;overflow:visible"><image href="img/mano.png" width="600" height="600" transform="rotate(8 10 248) translate(600 0) scale(-1 1)"/></svg>';
 /* la mano prende la cosa nel vassoio, la tiene un momento e la trascina piano fino al germe */
-async function trascina(n,d,di_lato=0){prepara(n);const v=$('volo'),a=centro(cosa(n)),z=centro(d),q=cosa(n);z[0]+=di_lato;v.insertAdjacentHTML('beforeend',MANO);metti(...a);q.style.opacity=.3;
+async function trascina(n,d,di_lato=0){prepara(n);const v=$('volo'),a=centro(cosa(n)),z=centro(d),q=cosa(n);z[0]+=di_lato;z[1]-=150;/*sopra i germi, senza coprirli*/v.insertAdjacentHTML('beforeend',MANO);metti(...a);q.style.opacity=.3;
  await v.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:500}).finished;
  await v.animate([{transform:'none'},{transform:'translate('+(z[0]-a[0])+'px,'+(z[1]-a[1])+'px)'}],{duration:1300,easing:'ease-in-out',fill:'forwards'}).finished;
  metti(...z);v.getAnimations().forEach(x=>x.cancel());$('mano').remove();q.style.opacity='';}
 /*FINEMANO*/
-async function vola(n,d,da){prepara(n);const v=$('volo'),a=da||centro(cosa(n)),z=centro(d),q=cosa(n);metti(...a);q.style.opacity=.3;
+async function vola(n,d,da){prepara(n);const v=$('volo'),a=da||centro(cosa(n)),z=centro(d),q=cosa(n);z[1]-=150;/*sopra i germi, senza coprirli*/metti(...a);q.style.opacity=.3;
  await v.animate([{transform:'none'},{transform:'translate('+((z[0]-a[0])/2)+'px,'+((z[1]-a[1])/2-140)+'px) scale(1.2)'},{transform:'translate('+(z[0]-a[0])+'px,'+(z[1]-a[1])+'px)'}],{duration:da?250:800,easing:'ease-in-out',fill:'forwards'}).finished;
  metti(...z);v.getAnimations().forEach(x=>x.cancel());q.style.opacity='';}
 function botto(x,y,colore){for(let i=0;i<18;i++){const p=document.createElement('i'),st=i%3===0,l=st?52:24+(i%4)*9,a=i/18*6.283,r=120+(i%5)*20;p.className='scheggia'+(st?' stella':'');
  p.style.cssText+='left:'+(x-l/2)+'px;top:'+(y-l/2)+'px;width:'+l+'px;height:'+l+'px;background:'+(st?'#FFF27a':colore);$('goccia').appendChild(p);
  p.animate([{transform:'scale(.3)',opacity:1},{transform:'translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r*.8+'px) rotate(200deg)',opacity:1,offset:.7},{transform:'translate('+Math.cos(a)*r*1.15+'px,'+(Math.sin(a)*r*.8+60)+'px) rotate(260deg)',opacity:0}],{duration:750,easing:'ease-out'}).finished.then(()=>p.remove())}}
-async function ferma(d,e){faccia(d,'paura');fx('paura');await aspetta(550);if(e!==epoca)return;
- /* il salto non porta il germe sotto il fumetto */
- d.style.setProperty('--salto',Math.max(0,Math.min(110,d.offsetTop+(d.m?d.m.y:0)-226)));
- $('volo').style.display='none';faccia(d,'ko');d.classList.add('ko');d.disabled=true;const c=centro(d);botto(c[0],c[1],TINTE[colore(d.dataset.g)]);fx('splash');fx('ko');await aspetta(900)}
-
-/* trascinare, oppure toccare la cosa e poi il germe */
+/* trascinare, oppure toccare la cosa e poi il vetrino */
 function prendi(ev,b){if(occupato)return;ev.preventDefault();fx('tocco');
- const n=b.dataset.c,x0=ev.clientX,y0=ev.clientY;let mosso=false;
+ const n=b.dataset.c,x0=ev.clientX,y0=ev.clientY;let mosso=false;nomina(n);
  const dove=q=>{const p=$('palco').getBoundingClientRect(),s=p.width/1600;return [(q.clientX-p.left)/s,(q.clientY-p.top)/s]};
  document.querySelectorAll('.cosa').forEach(c=>c.classList.remove('scelta','ora'));b.classList.add('scelta');scelta=n;
  const muovi=q=>{if(!mosso&&Math.hypot(q.clientX-x0,q.clientY-y0)<12)return;mosso=true;prepara(n);metti(...dove(q))};
  const molla=q=>{removeEventListener('pointermove',muovi);removeEventListener('pointerup',molla);removeEventListener('pointercancel',molla);
-  if(!mosso)return;
-  $('volo').style.display='none';
-  const d=[...document.querySelectorAll('.germe:not(.ko)')].find(g=>{const r=g.getBoundingClientRect();return q.clientX>r.left&&q.clientX<r.right&&q.clientY>r.top&&q.clientY<r.bottom});
-  if(d&&!occupato)usa(n,d,dove(q))};
+  if(!mosso)return;$('volo').style.display='none';const [x,y]=dove(q);
+  if(sulVetrino(x,y))usa(n,[x,y]);else{b.classList.remove('scelta');scelta=''}};
  addEventListener('pointermove',muovi);addEventListener('pointerup',molla);addEventListener('pointercancel',molla);
 }
+const sulVetrino=(x,y)=>Math.hypot(x-800,y-450)<440;
+$('goccia').addEventListener('click',ev=>{if(!scelta||occupato||ev.target.closest('#vassoio'))return;
+ const p=$('palco').getBoundingClientRect(),s=p.width/1600;if(sulVetrino((ev.clientX-p.left)/s,(ev.clientY-p.top)/s))usa(scelta)});
 
-async function usa(n,d,da){if(occupato||d.disabled)return;occupato=true;const e=epoca,g=coda[0];
- $('freccia').style.display='none';document.querySelectorAll('.cosa').forEach(c=>c.classList.remove('scelta','ora'));scelta='';
- document.querySelectorAll('.germe.qui').forEach(g=>g.classList.remove('qui'));d.classList.add('fermo');await vola(n,d,da);if(e!==epoca)return;
- const altro=d.dataset.g!==g, no=vietate(d.dataset.g,posto).includes(n);
- if(altro||no){
-  $('volo').style.display='none';faccia(d,'ride');d.classList.add('no');d.querySelector('.croce').style.display='block';fx('pernacchia');fx('risata');
-  errori++; await dettoSbagliato(); if(e!==epoca)return;
-  if(altro){const giusto=germe(g),c=centro(giusto);freccia(c[0],c[1]-60);giusto.classList.add('qui');await di(SERVE[colore(g)],colore(g));if(e!==epoca)return;giusto.classList.remove('qui')}
-  else{const buona=Object.keys(COSE).find(x=>x==='sapone'&&!vietate(g,posto).includes(x))||'cacciatore';
-   await di(NONVA[n]);if(e!==epoca)return;cosa(buona).classList.add('ora');const c=centro(cosa(buona));freccia(c[0],c[1]-70);await di(USA[buona]);if(e!==epoca)return}
-  d.classList.remove('no');d.querySelector('.croce').style.display='none';faccia(d,'calmo');d.classList.remove('fermo');occupato=false;return;
- }
- await ferma(d,e);if(e!==epoca)return;
- await di(SP_BRAVO);if(e!==epoca)return;
- coda.shift();coda.length?missione():puliti(e);
+async function usa(n,da){if(occupato)return;occupato=true;const e=epoca,s=SCENE[posto];
+ document.querySelectorAll('.cosa').forEach(c=>c.classList.remove('scelta','ora'));scelta='';
+ await vola(n,$('campo'),da);if(e!==epoca)return;
+ await nomina(n);if(e!==epoca)return;
+ if(n===s.giusta){$('volo').style.display='none';const frase=di(COSE[n].fa);await EFFETTI[n](e);if(e!==epoca)return;await frase;if(e!==epoca)return;
+  await di(SP_BRAVO);if(e!==epoca)return;return fatto(e)}
+ errori++;fx('pernacchia');await dettoSbagliato();if(e!==epoca)return;
+ const frase=di(s.no[n]);
+ /* la cosa sbagliata fa la sua azione vera; la pentola non ci entrano mani, piatto e tavolo, e l'ameba fuori dall'acqua resta ferma */
+ const ferma=(n==='pentola'&&s.giusta==='sapone')||(n==='ameba'&&posto!=='ruscello');
+ if(ferma){await $('volo').animate([{rotate:'0deg'},{rotate:'-14deg'},{rotate:'14deg'},{rotate:'0deg'}],{duration:600,iterations:2}).finished}
+ else{$('volo').style.display='none';await EFFETTI[n](e,1)}
+ if(e!==epoca)return;await frase;if(e!==epoca)return;$('volo').style.display='none';
+ semina(P.find(x=>x[0]===posto)[1]);
+ const b=cosa(s.giusta);b.classList.add('ora');await di(COSE[s.giusta].serve);if(e!==epoca)return;occupato=false;
 }
 
 /* INTRUSI BUFFI: un germe si affaccia a goccia finita
@@ -487,11 +521,11 @@ function distrai(){const [g,s]=DISTRAZIONI[turno++%DISTRAZIONI.length],b=$('buff
 setInterval(()=>{const t=Date.now();if(stato!=='goccia'||occupato||document.hidden){prossima=Math.max(prossima,t+12000);return}if(t>prossima){prossima=t+25000+Math.random()*20000;distrai()}},1000);
 window.__distrazioni=DISTRAZIONI.map(d=>d[0]);
 async function festa(e){const n=$('einGioco');n.animate([{transform:'none'},{transform:'translateY(-40px) rotate(-12deg)'},{transform:'none'},{transform:'translateY(-40px) rotate(12deg)'},{transform:'none'}],{duration:900,iterations:2});
- for(const d of document.querySelectorAll('.germe')){if(e!==epoca)return;const c=centro(d);botto(c[0],c[1],TINTE[colore(d.dataset.g)]);await aspetta(330)}}
-async function puliti(e){fatti.add(posto);localStorage.setItem('microscopio-fatti',JSON.stringify([...fatti]));localStorage.setItem('microscopio-liv',fatti.size);
+ for(let i=0;i<10;i++){if(e!==epoca)return;botto(500+(i*173)%600,300+(i*97)%300,Object.values(TINTE)[i%5]);await aspetta(200)}}
+async function fatto(e){fatti.add(posto);localStorage.setItem('microscopio-fatti',JSON.stringify([...fatti]));localStorage.setItem('microscopio-liv',fatti.size);
  occupato=true;aggiornaTappe();$('vassoio').textContent='';$('vassoio').style.display='none';fx('vittoria');festa(e);
  if(fatti.size%3===0&&fatti.size<P.length)affaccia();
- await di(DI.fermi);if(e!==epoca)return;
+ await aspetta(1200);if(e!==epoca)return;
  if(fatti.size>=P.length)return fine();
  const a=$('avanti');a.style.display='flex';a.classList.add('ora');a.onclick=()=>{fx('tocco');scaffale()};
 }
@@ -519,7 +553,7 @@ $('stop').onclick=()=>{fx('tocco');scaffale()};
 function adatta(){const s=Math.min(innerWidth/1600,innerHeight/900);$('palco').style.transform='scale('+s+') translate(-800px,-450px)'}
 addEventListener('resize',adatta);adatta();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){musica.pause();voce.pause()}else if(iniziato&&!$('premio'))musica.play().catch(()=>{})});
-for(const n of Object.values(COSE).concat(P.flatMap(p=>p[1].flatMap(g=>['calmo','paura','ride','ko'].map(u=>'g-'+g+'-'+u))),'e-mezza','e-parla','e-tonda','l-piedi','l-mezza','l-parla','l-tonda','l-chino','s-terra','s-mare','s-saliva','s-pozzanghera','s-yogurt','s-mani','c-yogurt','g-volvox-verde-giro','g-ameba-blu-gnam','g-ameba-blu-mastica')){new Image().src='img/'+n+(/^[ls]-/.test(n)?'.jpg':'.webp')}
+for(const n of Object.values(COSE).map(c=>c.img).concat(P.map(p=>'c-'+p[0]),P.flatMap(p=>p[1].flatMap(g=>['calmo','paura','ride','ko'].map(u=>'g-'+g+'-'+u))),'e-mezza','e-parla','e-tonda','l-piedi','l-mezza','l-parla','l-tonda','l-chino','s-terra','s-mare','s-saliva','s-pozzanghera','s-yogurt','s-mani','c-bolla','g-ameba-blu-gnam','g-ameba-blu-mastica')){new Image().src='img/'+n+(/^[ls]-/.test(n)?'.jpg':'.webp')}
 
 new Image().src='img/mano.png';
 
@@ -528,13 +562,13 @@ new Image().src='img/mano.png';
 window.__sfondo=()=>Promise.all(Object.values(FONDI).map(u=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=640;c.height=360;c.getContext('2d').drawImage(i,i.width*.25,i.height*.24,i.width*.5,i.height*.52,0,0,640,360);ok(c.toDataURL('image/png'))};i.src=u})));
 window.__collisioni={oggetti:()=>{const o=[],vis=el=>el&&el.offsetParent!==null&&getComputedStyle(el).display!=='none';
  const su=(nome,tipo,el,x)=>{if(vis(el))o.push({nome,tipo,el,...x})};
- if(stato==='goccia'){document.querySelectorAll('.germe').forEach((g,i)=>su('germe '+(i+1),'solido',g,{volto:true}));su('vassoio','solido',$('vassoio'),{intero:true});su('einstein','solido',$('einGioco'),{volto:true,intero:true})}
+ if(stato==='goccia'){document.querySelectorAll('.germe').forEach((g,i)=>su('germe '+(i+1),'solido',g,{volto:true}));su('vassoio','solido',$('vassoio'),{intero:true});su('oggetto','solido',$('oggetto'),{intero:true});su('einstein','solido',$('einGioco'),{volto:true,intero:true})}
  if(stato==='scaffale')su('einstein','solido',$('einLab'),{volto:true,intero:true});
  if(stato==='intro'){su('einstein','solido',$('einStoria'),{volto:true,intero:true});document.querySelectorAll('.stg').forEach((g,i)=>su('germe '+(i+1),'solido',g,{volto:true}))}
  su('fumetto','scritta',$('fumetto'),{intero:true});su('tappe','scritta',$('tappe'),{intero:true});su('audio','scritta',$('audio'),{intero:true});su('stop','scritta',$('stop'),{intero:true});su('avanti','scritta',$('avanti'),{intero:true});
  return o}};
-window.__gioco={titolo,intro,scaffale,chino,goccia,fine,P,fatti,vietate,COSE,
- stato:()=>({stato,posto,occupato,coda:[...coda],fatti:fatti.size,errori}),
+window.__gioco={titolo,intro,scaffale,chino,goccia,fine,usa,P,fatti,COSE,SCENE,
+ stato:()=>({stato,posto,occupato,fatti:fatti.size,errori}),
  salta:n=>{fatti.clear();P.slice(0,n).forEach(p=>fatti.add(p[0]))}};
 titolo();
 </script>
