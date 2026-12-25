@@ -47,20 +47,37 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 #lab.viva{transform-origin:50% 80%;animation:avvicina 3s ease-in-out infinite alternate}
 @keyframes avvicina{to{transform:scale(1.06)}}
 
-#fondo{filter:none}
-.germe{position:absolute;width:300px;height:300px;transform-origin:50% 90%}
+/* la vista dentro l'oculare (Valerio 24/12): il cerchio del microscopio con ciò che c'è nella goccia, nero intorno */
+#goccia{background:#0a0c10}
+#campo{position:absolute;left:0;top:0;width:1600px;height:900px}
+#germi{position:relative;z-index:1}
+.germe{position:absolute;transform-origin:50% 90%}
 .germe img{width:100%;height:100%}
-.germe .corpo{width:100%;height:100%;animation:dondola 2.2s ease-in-out infinite alternate}
+.germe .corpo{position:relative;width:100%;height:100%}
+/* nella goccia ogni germe si muove come quello vero (Valerio 24/12): l'ameba si allunga, il cocco trema, gli altri nuotano (muovi) */
+.germe[data-g^="ameba"] .corpo{animation:striscia 3.2s ease-in-out infinite alternate}
+@keyframes striscia{from{transform:scale(1.07,.92)}to{transform:scale(.93,1.08)}}
+/* la vorticella sta attaccata: il filo si accorcia di scatto e le ciglia fanno il vortice; il volvox rotola */
+.germe[data-g^="vorticella"] .corpo{transform-origin:50% 92%;animation:scatto 3.2s ease-out infinite}
+@keyframes scatto{0%,68%{transform:none}73%{transform:scale(1.08,.66)}92%,100%{transform:none}}
+.germe .corpo .vortice{position:absolute;left:29%;top:-4%;width:42%;height:20%}
+.germe .corpo .vortice g{transform-origin:50px 20px;animation:giro 1.1s linear infinite}
+.germe .corpo .giro{position:absolute;inset:0;animation:giro 4s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+/* il paramecio nuota ruotando su se stesso */
+.germe[data-g^="paramecio"] .corpo{animation:ruota .7s ease-in-out infinite alternate}
+@keyframes ruota{from{transform:scaleX(1)}to{transform:scaleX(.68)}}
+.germe.ko .giro,.germe.ko .vortice{display:none}
 @keyframes dondola{from{transform:translateY(-12px) rotate(-5deg)}to{transform:translateY(12px) rotate(5deg)}}
 .germe.ko .corpo{animation:cade .8s ease-in forwards}
-@keyframes cade{0%{transform:scale(1.3,.6)}30%{transform:translateY(-110px) rotate(-200deg) scale(1.1)}55%{transform:translateY(-70px) rotate(-360deg)}80%{transform:translateY(125px) rotate(-352deg) scale(1.25,.75)}90%{transform:translateY(90px) rotate(-352deg)}100%{transform:translateY(110px) rotate(-352deg)}}
+@keyframes cade{0%{transform:scale(1.3,.6)}30%{transform:translateY(calc(-1px * var(--salto,110))) rotate(-200deg) scale(1.1)}55%{transform:translateY(calc(-.6px * var(--salto,110))) rotate(-360deg)}80%{transform:translateY(6px) rotate(-352deg) scale(1.15,.85)}90%{transform:translateY(-22px) rotate(-352deg)}100%{transform:translateY(-12px) rotate(-352deg)}}
 .scheggia{position:absolute;z-index:7;pointer-events:none;border:4px solid #2C2C2C;border-radius:50%}
 .scheggia.stella{border:0;clip-path:polygon(50% 0,62% 36%,100% 38%,70% 61%,81% 98%,50% 76%,19% 98%,30% 61%,0 38%,38% 36%)}
 .germe.no .corpo{animation:ride .25s ease-in-out 6 alternate}
 @keyframes ride{from{transform:translateX(-14px) scale(1.06)}to{transform:translateX(14px) scale(1.12)}}
 .germe.qui::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:9px dashed #FFF27a;animation:lampo2 .7s infinite alternate}
 @keyframes lampo2{to{opacity:.25}}
-.croce{position:absolute;width:110px;height:110px;animation:entra .5s cubic-bezier(.2,1.8,.4,1);display:none;z-index:6}
+.croce{position:absolute;right:-30px;top:-30px;width:110px;height:110px;animation:entra .5s cubic-bezier(.2,1.8,.4,1);display:none;z-index:6}
 
 #vassoio{position:absolute;left:410px;bottom:18px;width:780px;height:190px;border-radius:40px;background:#F4F5E4;border:8px solid #2C2C2C;display:flex;align-items:center;justify-content:space-around;box-shadow:0 10px 0 #2C2C2C}
 .cosa{width:168px;height:160px;border-radius:28px;border:6px solid transparent;display:flex;align-items:center;justify-content:center;touch-action:none}
@@ -126,7 +143,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
  </section>
 
  <section class="scena" id="goccia">
-  <img class="sfondo" id="fondo" alt="">
+  <img id="campo" alt="">
   <img class="einstein" id="einGioco" src="img/e-muto.webp" alt="">
   <div id="germi"></div>
   <div id="vassoio"></div>
@@ -167,16 +184,16 @@ const VOCI=/*VOCEG*/{"Hai sbagliato.": "e-f31ca51a3a.mp3", "Bravo! Hai fatto ben
 const $=id=>document.getElementById(id), aspetta=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- le dieci provette: germi veri per quel posto ---------- */
 const P=[
- ['pozzanghera',['bacillo-verde','paramecio-azzurro','cocco-arancione']],
- ['palude',['ameba-viola','spirillo-verde','paramecio-rosa']],
- ['fogna',['bacillo-viola','spirillo-azzurro','cocco-verde']],
- ['mare',['bacillo-verde','ameba-arancione','spirillo-azzurro']],
- ['bottiglia',['cocco-rosa','bacillo-azzurro','spirillo-verde']],
- ['fiori',['paramecio-azzurro','cocco-rosa','bacillo-verde']],
- ['terra',['bacillo-viola','ameba-arancione','cocco-verde']],
- ['yogurt',['bacillo-rosa','cocco-viola','cocco-arancione']],
- ['saliva',['cocco-arancione','cocco-rosa','spirillo-verde']],
- ['mani',['cocco-verde','cocco-viola','bacillo-azzurro']]];
+ ['pozzanghera',['bacillo-verde','paramecio-azzurro','euglena-arancione']],
+ ['palude',['ameba-viola','volvox-verde','spirillo-azzurro']],
+ ['fogna',['bacillo-viola','spirillo-rosa','vorticella-verde']],
+ ['mare',['vibrione-verde','diatomea-arancione','dinoflagellato-azzurro']],
+ ['bottiglia',['strepto-rosa','neisseria-azzurro','lattobacillo-verde']],
+ ['fiori',['paramecio-rosa','bacillo-azzurro','euglena-verde']],
+ ['terra',['bacillo-rosa','ameba-arancione','muffa-verde']],
+ ['yogurt',['lattobacillo-rosa','strepto-viola','bifido-arancione']],
+ ['saliva',['strepto-arancione','lattobacillo-azzurro','spirillo-verde']],
+ ['mani',['stafilo-viola','micrococco-verde','bacillo-azzurro']]];
 const TINTE={verde:'#6fd01c',viola:'#9a55e0',azzurro:'#22c4e8',rosa:'#ee4fa4',arancione:'#ff8a1c'};
 const COSE={aglio:'c-aglio',aceto:'c-aceto',sapone:'c-sapone',cacciatore:'g-ameba-blu-calmo'};
 /* batteri: vanno tutte e quattro; yogurt: aglio e aceto no; ameba e paramecio: aglio e cacciatore no */
@@ -255,9 +272,8 @@ async function intro(){const e=pulisci();stato='intro';mostra('laboratorio');$('
   nuota(m[0],90,190,2600);nuota(m[1],60,-240,2600);nuota(m[2],-90,230,2600);await dico(S[6]);
   posto_('pozzanghera');const preda=stg('bacillo-verde-calmo',1050,330,210),mangia=stg('ameba-blu-calmo',380,260,360);
   const frase=di(S[7]);await aspetta(500);if(e!==epoca)return;preda.firstChild.src='img/g-bacillo-verde-paura.webp';fx('paura');
-  await nuota(mangia,600,20,1200);if(e!==epoca)return;fx('splash');
-  preda.animate([{transform:'scale(1)',opacity:1},{transform:'translate(-20px,0) scale(0)',opacity:0}],{duration:500,fill:'forwards'});
-  mangia.animate([{scale:1},{scale:1.3},{scale:1.15}],{duration:600,fill:'forwards'});await frase;await aspetta(400);if(e!==epoca)return;
+  await nuota(mangia,330,40,900);if(e!==epoca)return;
+  await pappa(mangia.firstChild,preda,e);if(e!==epoca)return;await frase;await aspetta(400);if(e!==epoca)return;
   posto_('pozzanghera');const uno=stg('cocco-viola-calmo',665,290,270);const f8=di(S[8]);await aspetta(700);if(e!==epoca)return;
   uno.animate([{transform:'none'},{transform:'scale(1.5,.8)'}],{duration:500}).finished.then(()=>{},()=>{});await aspetta(500);if(e!==epoca)return;
   const due=stg('cocco-viola-calmo',665,290,270);fx('tocco');nuota(uno,-260,0,500);nuota(due,260,0,500);await f8;await aspetta(250);if(e!==epoca)return;
@@ -293,13 +309,17 @@ async function chino(k){const e=pulisci();stato='chino';posto=k;mostra('laborato
  goccia(k);$('goccia').animate([{opacity:0},{opacity:1}],{duration:400,easing:'ease-out'});
 }
 
+/* protisti e muffe sono molto più grandi dei batteri */
+const GRANDI=/^(ameba|paramecio|euglena|volvox|vorticella|dinoflagellato|muffa|diatomea)/;
+const VORTICE='<svg class="vortice" viewBox="0 0 100 40"><g fill="none" stroke="#e8fbff" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M8 20A42 15 0 0 1 50 5M92 20A42 15 0 0 1 50 35"/><path d="M26 20A24 8 0 0 1 50 12M74 20A24 8 0 0 1 50 28"/></g></svg>';
 function goccia(k){suonaMusica();const e=pulisci();stato='goccia';posto=k;mostra('goccia');$('stop').style.display='flex';
- $('fondo').src=FONDI[k];
+ $('campo').src=FONDI[k];
  const germi=P.find(x=>x[0]===k)[1];
  germi.forEach((g,i)=>{const d=document.createElement('button');d.className='germe';d.dataset.g=g;d.setAttribute('aria-label',g.replace('-',' '));
-  d.style.left=(250+i*400)+'px';d.style.top=(i===1?250:288)+'px';
-  d.innerHTML='<div class="corpo" style="animation-delay:-'+(i*.7)+'s"><img alt=""></div>';faccia(d,'calmo');
-  const c=document.createElement('div');c.className='croce';c.style.left='190px';c.style.top='0';
+  const lato=GRANDI.test(g)?255:218;d.lato=lato;
+  d.style.cssText='width:'+lato+'px;height:'+lato+'px;left:'+([510,800,1090][i]-lato/2)+'px;top:'+([395,515,390][i]-lato/2)+'px';
+  d.innerHTML='<div class="corpo" style="animation-delay:-'+(i*.7)+'s"><img alt="">'+(g==='volvox-verde'?'<img class="giro" src="img/g-volvox-verde-giro.webp" alt="">':'')+(g.startsWith('vorticella')?VORTICE:'')+'</div>';faccia(d,'calmo');
+  const c=document.createElement('div');c.className='croce';
   c.innerHTML='<svg viewBox="0 0 40 40" width="110" height="110"><path d="M7 7L33 33M33 7L7 33" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M7 7L33 33M33 7L7 33" stroke="#D6402F" stroke-width="7" stroke-linecap="round"/></svg>';
   d.appendChild(c);d.onclick=()=>{if(scelta&&!occupato)usa(scelta,d)};$('germi').appendChild(d)});
  for(const n of Object.keys(COSE)){const b=document.createElement('button');b.className='cosa';b.dataset.c=n;b.setAttribute('aria-label',n);
@@ -307,6 +327,38 @@ function goccia(k){suonaMusica();const e=pulisci();stato='goccia';posto=k;mostra
  coda=[...germi];aggiornaTappe();
  if(!fatti.size&&k==='pozzanghera')tutorial(e);else missione();
 }
+/* nuoto: velocità (punti al secondo), ogni quanto cambia strada (s), quanto ondeggia (gradi) e quante volte al secondo */
+const NUOTO={bacillo:[75,1.6,4,.8],vibrione:[190,.9,6,3],spirillo:[60,2.6,10,2.4],paramecio:[105,3,8,.7],euglena:[55,3,7,1.3],dinoflagellato:[45,2,16,.8],
+ volvox:[18,4,6,.3],ameba:[9,4,0,0],diatomea:[5,6,0,0],vorticella:[0,0,0,0],muffa:[0,0,0,0]};
+/* cocchi, collane, grappoli e bastoncini senza flagelli non nuotano: tremano soltanto */
+const TREMA=[0,0,3,3];
+let prima_=0;
+/* un germe non esce dal cerchio dell'oculare e non entra in un altro germe */
+function libero(d,x,y,altri){const cx=d.offsetLeft+d.lato/2+x,cy=d.offsetTop+d.lato/2+y;
+ if(Math.hypot(cx-800,(cy-450)*1.15)>440-d.lato*.36||cy<226+d.lato*.5||cy>692-d.lato*.56)return false;
+ return altri.every(o=>{if(o===d)return true;const n=(d.lato+o.lato)/2+6,q=o.m||{x:0,y:0};
+  return Math.abs(cx-(o.offsetLeft+o.lato/2+q.x))>n||Math.abs(cy-(o.offsetTop+o.lato/2+q.y))>n*.9})}
+function muovi(t){const dt=Math.min(.05,(t-prima_)/1000||0);prima_=t;requestAnimationFrame(muovi);
+ if(stato!=='goccia'||document.hidden)return;
+ const tutti=[...document.querySelectorAll('.germe')];
+ for(const d of tutti){if(d.matches('.ko,.no,.qui,.fermo'))continue;
+  const tipo=d.dataset.g.split('-')[0],[v,ogni,gradi,hz]=NUOTO[tipo]||TREMA,m=d.m||(d.m={x:0,y:0,a:Math.random()*6.28,c:Math.random(),f:Math.random()*6.28,s:0});
+  const img=d.firstChild.firstChild;
+  if(v){m.c-=dt;if(m.c<0){m.c=ogni*(.6+Math.random());m.a+=1.5+Math.random()*3;
+     /* il batterio coi flagelli va dritto, fa una capriola e cambia strada */
+     if(tipo==='bacillo')d.firstChild.animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:600,easing:'ease-in-out'})}
+   /* il vibrione va a scatti */
+   m.s+=dt;const ora=tipo==='vibrione'?(m.s%.9<.35?v:v*.08):v;
+   const x=m.x+Math.cos(m.a)*ora*dt,y=m.y+Math.sin(m.a)*ora*dt;
+   if(libero(d,x,y,tutti)){m.x=x;m.y=y}else m.a+=2+Math.random()*2}
+  else if(gradi){const x=Math.max(-12,Math.min(12,m.x+(Math.random()-.5)*130*dt)),y=Math.max(-12,Math.min(12,m.y+(Math.random()-.5)*130*dt));if(libero(d,x,y,tutti)){m.x=x;m.y=y}}
+  m.f+=dt*hz*6.28;d.style.translate=m.x.toFixed(1)+'px '+m.y.toFixed(1)+'px';
+  /* chi nuota si piega verso dove va: la frusta dell'euglena tira avanti, il vibrione ha il flagello dietro */
+  m.h=m.h===undefined?m.a:m.h+(m.a-m.h)*Math.min(1,dt*6);
+  const piega=tipo==='euglena'?m.h*180/Math.PI+90:tipo==='bacillo'||tipo==='spirillo'?Math.cos(m.a)*28:0;
+  if(tipo==='vibrione')img.style.scale=Math.cos(m.a)>0?'-1 1':'1 1';
+  img.style.rotate=(piega+Math.sin(m.f)*gradi).toFixed(1)+'deg'}}
+requestAnimationFrame(muovi);
 function faccia(d,umore){d.querySelector('img').src='img/g-'+d.dataset.g+'-'+umore+'.webp'}
 const colore=g=>g.split('-')[1];
 const germe=g=>document.querySelector('.germe[data-g="'+g+'"]');
@@ -320,25 +372,73 @@ async function tutorial(e){occupato=true;
  for(const [n,frase] of [['aglio',SP_TUT[1]],['sapone',SP_TUT[2]]]){
   const d=germe(coda[0]);cosa(n).classList.add('ora');d.classList.add('qui');
   const parlato=di(frase,colore(coda[0]));await aspetta(900);if(e!==epoca)return;
-  await vola(n,d);if(e!==epoca)return;
+  await trascina(n,d);if(e!==epoca)return;
   cosa(n).classList.remove('ora');d.classList.remove('qui');await ferma(d,e);await parlato;if(e!==epoca)return;
   coda.shift();
  }
+ const pasto=mangia(e);
  cosa('cacciatore').classList.add('ora');await di(SP_TUT[3]);if(e!==epoca)return;cosa('cacciatore').classList.remove('ora');
+ await pasto;if(e!==epoca)return;$('volo').style.display='none';
  await di(SP_TUT[4]);if(e!==epoca)return;missione();
+ /* al primo turno si vede cosa si può prendere e dove portarlo */
+ document.querySelectorAll('.cosa').forEach(c=>c.classList.add('ora'));germe(coda[0]).classList.add('qui');
 }
+/* il germe blu va davvero a mangiare il germe già fermato */
+async function mangia(e){const preda=document.querySelector('.germe.ko');
+ await trascina('cacciatore',preda,-155);if(e!==epoca)return;
+ /* la testa del germe blu, ingrandito, non finisce sotto il fumetto */
+ const v=$('volo'),giu=Math.max(0,480-75-parseFloat(v.style.top));if(giu){v.style.top=(parseFloat(v.style.top)+giu)+'px';v.animate([{translate:'0 '+(-giu)+'px'},{translate:'0 0'}],{duration:300})}
+ const blu=$('volo').firstChild;await blu.animate([{scale:1},{scale:2}],{duration:300,fill:'forwards'}).finished;if(e!==epoca)return;
+ await pappa(blu,preda,e,2);if(e!==epoca)return;
+ preda.remove();await aspetta(300)}
+
+/* il germe blu mangia davvero (Valerio 25/12): spalanca la bocca, l'altro germe ci entra e si vede dentro, la bocca si chiude, tre morsi.
+   Il germe risucchiato e' una copia sopra tutto: restando nel suo posto passava dietro al germe blu. */
+async function pappa(blu,preda,e,k=1){const grande=(x,y)=>(k*x)+' '+(k*(y===undefined?x:y));const faccia_=u=>blu.src='img/g-ameba-blu-'+u+'.webp';
+ blu.style.animationPlayState='paused';
+ faccia_('gnam');await blu.animate([{scale:grande(1)},{scale:grande(1.2)}],{duration:400,easing:'ease-out',fill:'forwards'}).finished;if(e!==epoca)return;
+ const img=preda.querySelector('img'),lato=img.offsetWidth,a=centro(img),c=centro(blu),W=blu.offsetWidth*k*1.2;
+ const boccone=document.createElement('img');boccone.className='boccone';boccone.src=img.src;
+ boccone.style.cssText='position:absolute;z-index:9;pointer-events:none;width:'+lato+'px;left:'+(a[0]-lato/2)+'px;top:'+(a[1]-lato/2)+'px';
+ $('palco').appendChild(boccone);preda.style.visibility='hidden';
+ try{
+  const dx=c[0]+W*.067-a[0],dy=c[1]+W*.135-a[1],s=W*.34/lato,qui=(r,m=1,giu=0)=>'translate('+dx+'px,'+(dy+giu)+'px) rotate('+r+'deg) scale('+s*m+')';
+  await boccone.animate([{transform:'none'},{transform:'translate('+dx*.6+'px,'+(dy*.6+W*.3)+'px) rotate(-200deg) scale('+(1+s)/2+')',offset:.5},{transform:qui(-360)}],{duration:800,easing:'ease-in',fill:'forwards'}).finished;if(e!==epoca)return;
+  fx('paura');
+  await boccone.animate([{transform:qui(-360)},{transform:qui(-378)},{transform:qui(-342)},{transform:qui(-378)},{transform:qui(-360)}],{duration:900,fill:'forwards'}).finished;if(e!==epoca)return;
+  await boccone.animate([{transform:qui(-360)},{transform:qui(-360,.55,W*.05)}],{duration:250,easing:'ease-in',fill:'forwards'}).finished;if(e!==epoca)return;
+ }finally{boccone.remove()}
+ for(let i=0;i<3;i++){
+  faccia_('mastica');fx(i?'tocco':'splash');
+  await blu.animate([{scale:grande(1.2)},{scale:grande(1.38,1)},{scale:grande(1.3,1.1)}],{duration:380,easing:'ease-out',fill:'forwards'}).finished;if(e!==epoca)return;
+  if(i<2){faccia_('calmo');await blu.animate([{scale:grande(1.3,1.1)},{scale:grande(1.08,1.3)},{scale:grande(1.2)}],{duration:300,fill:'forwards'}).finished;if(e!==epoca)return}
+ }
+ await aspetta(350);if(e!==epoca)return;
+ faccia_('calmo');fx('boing');await blu.animate([{scale:grande(1.2),translate:'0 0'},{scale:grande(1.15,1.28),translate:'0 -40px',offset:.45},{scale:grande(1.2),translate:'0 0'}],{duration:500,easing:'ease-out',fill:'forwards'}).finished;
+ blu.style.animationPlayState=''}
 
 /* la cosa vola dal vassoio al germe */
 function centro(el){const r=el.getBoundingClientRect(),p=$('palco').getBoundingClientRect(),s=p.width/1600;return [(r.left+r.width/2-p.left)/s,(r.top+r.height/2-p.top)/s]}
 function metti(x,y){const v=$('volo');v.style.left=(x-75)+'px';v.style.top=(y-75)+'px'}
 function prepara(n){const v=$('volo');v.innerHTML='<img src="img/'+COSE[n]+'.webp" alt="">';v.style.display='flex'}
+/*MANO*/
+/* rif: .claude/skills/mani-giochi/references/galleria/indica-guanto-bianco.png */
+const MANO='<svg id="mano" viewBox="0 0 600 600" width="200" height="200" style="position:absolute;left:72px;top:-30px;overflow:visible"><image href="img/mano.png" width="600" height="600" transform="rotate(8 10 248) translate(600 0) scale(-1 1)"/></svg>';
+/* la mano prende la cosa nel vassoio, la tiene un momento e la trascina piano fino al germe */
+async function trascina(n,d,di_lato=0){prepara(n);const v=$('volo'),a=centro(cosa(n)),z=centro(d),q=cosa(n);z[0]+=di_lato;v.insertAdjacentHTML('beforeend',MANO);metti(...a);q.style.opacity=.3;
+ await v.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:500}).finished;
+ await v.animate([{transform:'none'},{transform:'translate('+(z[0]-a[0])+'px,'+(z[1]-a[1])+'px)'}],{duration:1300,easing:'ease-in-out',fill:'forwards'}).finished;
+ metti(...z);v.getAnimations().forEach(x=>x.cancel());$('mano').remove();q.style.opacity='';}
+/*FINEMANO*/
 async function vola(n,d,da){prepara(n);const v=$('volo'),a=da||centro(cosa(n)),z=centro(d),q=cosa(n);metti(...a);q.style.opacity=.3;
  await v.animate([{transform:'none'},{transform:'translate('+((z[0]-a[0])/2)+'px,'+((z[1]-a[1])/2-140)+'px) scale(1.2)'},{transform:'translate('+(z[0]-a[0])+'px,'+(z[1]-a[1])+'px)'}],{duration:da?250:800,easing:'ease-in-out',fill:'forwards'}).finished;
  metti(...z);v.getAnimations().forEach(x=>x.cancel());q.style.opacity='';}
-function botto(x,y,colore){for(let i=0;i<18;i++){const p=document.createElement('i'),st=i%3===0,l=st?52:24+(i%4)*9,a=i/18*6.283,r=170+(i%5)*26;p.className='scheggia'+(st?' stella':'');
+function botto(x,y,colore){for(let i=0;i<18;i++){const p=document.createElement('i'),st=i%3===0,l=st?52:24+(i%4)*9,a=i/18*6.283,r=120+(i%5)*20;p.className='scheggia'+(st?' stella':'');
  p.style.cssText+='left:'+(x-l/2)+'px;top:'+(y-l/2)+'px;width:'+l+'px;height:'+l+'px;background:'+(st?'#FFF27a':colore);$('goccia').appendChild(p);
  p.animate([{transform:'scale(.3)',opacity:1},{transform:'translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r*.8+'px) rotate(200deg)',opacity:1,offset:.7},{transform:'translate('+Math.cos(a)*r*1.15+'px,'+(Math.sin(a)*r*.8+60)+'px) rotate(260deg)',opacity:0}],{duration:750,easing:'ease-out'}).finished.then(()=>p.remove())}}
 async function ferma(d,e){faccia(d,'paura');fx('paura');await aspetta(550);if(e!==epoca)return;
+ /* il salto non porta il germe sotto il fumetto */
+ d.style.setProperty('--salto',Math.max(0,Math.min(110,d.offsetTop+(d.m?d.m.y:0)-226)));
  $('volo').style.display='none';faccia(d,'ko');d.classList.add('ko');d.disabled=true;const c=centro(d);botto(c[0],c[1],TINTE[colore(d.dataset.g)]);fx('splash');fx('ko');await aspetta(900)}
 
 /* trascinare, oppure toccare la cosa e poi il germe */
@@ -357,7 +457,7 @@ function prendi(ev,b){if(occupato)return;ev.preventDefault();fx('tocco');
 
 async function usa(n,d,da){if(occupato||d.disabled)return;occupato=true;const e=epoca,g=coda[0];
  $('freccia').style.display='none';document.querySelectorAll('.cosa').forEach(c=>c.classList.remove('scelta','ora'));scelta='';
- await vola(n,d,da);if(e!==epoca)return;
+ document.querySelectorAll('.germe.qui').forEach(g=>g.classList.remove('qui'));d.classList.add('fermo');await vola(n,d,da);if(e!==epoca)return;
  const altro=d.dataset.g!==g, no=vietate(d.dataset.g,posto).includes(n);
  if(altro||no){
   $('volo').style.display='none';faccia(d,'ride');d.classList.add('no');d.querySelector('.croce').style.display='block';fx('pernacchia');fx('risata');
@@ -365,7 +465,7 @@ async function usa(n,d,da){if(occupato||d.disabled)return;occupato=true;const e=
   if(altro){const giusto=germe(g),c=centro(giusto);freccia(c[0],c[1]-60);giusto.classList.add('qui');await di(SERVE[colore(g)],colore(g));if(e!==epoca)return;giusto.classList.remove('qui')}
   else{const buona=Object.keys(COSE).find(x=>x==='sapone'&&!vietate(g,posto).includes(x))||'cacciatore';
    await di(NONVA[n]);if(e!==epoca)return;cosa(buona).classList.add('ora');const c=centro(cosa(buona));freccia(c[0],c[1]-70);await di(USA[buona]);if(e!==epoca)return}
-  d.classList.remove('no');d.querySelector('.croce').style.display='none';faccia(d,'calmo');occupato=false;return;
+  d.classList.remove('no');d.querySelector('.croce').style.display='none';faccia(d,'calmo');d.classList.remove('fermo');occupato=false;return;
  }
  await ferma(d,e);if(e!==epoca)return;
  await di(SP_BRAVO);if(e!==epoca)return;
@@ -419,10 +519,13 @@ $('stop').onclick=()=>{fx('tocco');scaffale()};
 function adatta(){const s=Math.min(innerWidth/1600,innerHeight/900);$('palco').style.transform='scale('+s+') translate(-800px,-450px)'}
 addEventListener('resize',adatta);adatta();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){musica.pause();voce.pause()}else if(iniziato&&!$('premio'))musica.play().catch(()=>{})});
-for(const n of Object.values(COSE).concat(P.flatMap(p=>p[1].flatMap(g=>['calmo','paura','ride','ko'].map(u=>'g-'+g+'-'+u))),'e-mezza','e-parla','e-tonda','l-piedi','l-mezza','l-parla','l-tonda','l-chino','s-terra','s-mare','s-saliva','s-pozzanghera','s-yogurt','s-mani','c-yogurt')){new Image().src='img/'+n+(/^[ls]-/.test(n)?'.jpg':'.webp')}
+for(const n of Object.values(COSE).concat(P.flatMap(p=>p[1].flatMap(g=>['calmo','paura','ride','ko'].map(u=>'g-'+g+'-'+u))),'e-mezza','e-parla','e-tonda','l-piedi','l-mezza','l-parla','l-tonda','l-chino','s-terra','s-mare','s-saliva','s-pozzanghera','s-yogurt','s-mani','c-yogurt','g-volvox-verde-giro','g-ameba-blu-gnam','g-ameba-blu-mastica')){new Image().src='img/'+n+(/^[ls]-/.test(n)?'.jpg':'.webp')}
+
+new Image().src='img/mano.png';
 
 /* ---------- per le prove e per i controlli ---------- */
-window.__sfondo=()=>Object.values(FONDI);
+/* per il controllo dello sfondo: ciò che sta DIETRO i germi è il centro del campo (il nero fuori dall'oculare non sta dietro a niente) */
+window.__sfondo=()=>Promise.all(Object.values(FONDI).map(u=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=640;c.height=360;c.getContext('2d').drawImage(i,i.width*.25,i.height*.24,i.width*.5,i.height*.52,0,0,640,360);ok(c.toDataURL('image/png'))};i.src=u})));
 window.__collisioni={oggetti:()=>{const o=[],vis=el=>el&&el.offsetParent!==null&&getComputedStyle(el).display!=='none';
  const su=(nome,tipo,el,x)=>{if(vis(el))o.push({nome,tipo,el,...x})};
  if(stato==='goccia'){document.querySelectorAll('.germe').forEach((g,i)=>su('germe '+(i+1),'solido',g,{volto:true}));su('vassoio','solido',$('vassoio'),{intero:true});su('einstein','solido',$('einGioco'),{volto:true,intero:true})}
