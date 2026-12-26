@@ -464,10 +464,10 @@ function prepara(n){const v=$('volo');v.innerHTML='<img src="img/'+COSE[n].img+'
 /* rif: .claude/skills/mani-giochi/references/galleria/indica-guanto-bianco.png */
 const MANO='<svg id="mano" viewBox="0 0 600 600" width="200" height="200" style="position:absolute;left:72px;top:-30px;overflow:visible"><image href="img/mano.png" width="600" height="600" transform="rotate(8 10 248) translate(600 0) scale(-1 1)"/></svg>';
 /* la mano prende la cosa nel vassoio, la tiene un momento e la trascina piano fino al germe */
-async function trascina(n,d,di_lato=0){prepara(n);const v=$('volo'),a=centro(cosa(n)),z=centro(d),q=cosa(n);z[0]+=di_lato;z[1]-=150;/*sopra i germi, senza coprirli*/v.insertAdjacentHTML('beforeend',MANO);metti(...a);q.style.opacity=.3;
+async function trascina(n,d,di_lato=0){prepara(n);const v=$('volo'),a=centro(cosa(n)),z=centro(d),q=cosa(n);z[0]+=di_lato;z[1]-=150;/*sopra i germi, senza coprirli*/if(n!=='pentola')v.insertAdjacentHTML('beforeend',MANO);/*nessuna mano tocca l'acqua che bolle*/metti(...a);q.style.opacity=.3;
  await v.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:500}).finished;
  await v.animate([{transform:'none'},{transform:'translate('+(z[0]-a[0])+'px,'+(z[1]-a[1])+'px)'}],{duration:1300,easing:'ease-in-out',fill:'forwards'}).finished;
- metti(...z);v.getAnimations().forEach(x=>x.cancel());$('mano').remove();q.style.opacity='';}
+ metti(...z);v.getAnimations().forEach(x=>x.cancel());$('mano')?.remove();q.style.opacity='';}
 /*FINEMANO*/
 async function vola(n,d,da){prepara(n);const v=$('volo'),a=da||centro(cosa(n)),z=centro(d),q=cosa(n);z[1]-=150;/*sopra i germi, senza coprirli*/metti(...a);q.style.opacity=.3;
  await v.animate([{transform:'none'},{transform:'translate('+((z[0]-a[0])/2)+'px,'+((z[1]-a[1])/2-140)+'px) scale(1.2)'},{transform:'translate('+(z[0]-a[0])+'px,'+(z[1]-a[1])+'px)'}],{duration:da?250:800,easing:'ease-in-out',fill:'forwards'}).finished;
